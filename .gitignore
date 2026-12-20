@@ -1,0 +1,9 @@
+# 本地文档与工作资料默认不参与发布，仅跟踪下面列出的公开文件。
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/雾港密约.html
+!/assets/
+/assets/*
+!/assets/table.jpg

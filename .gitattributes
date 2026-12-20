@@ -1,0 +1,6 @@
+# 离线原件和实机截图按原始字节保存，跨平台检出时保持一致。
+/雾港密约.html -text
+/assets/table.jpg binary
+/README.md text eol=lf
+/.gitignore text eol=lf
+/.gitattributes text eol=lf
