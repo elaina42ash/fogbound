@@ -10124,7 +10124,7 @@ function configure(rules){
     lead:{title:"头船",icon:"ship",text:"救援总点数最高的船。同分优先序决定并列时谁在前。头船即使没有入港也计明暗点。",links:["light","customs","smuggler"]},
     light:{title:"明点",icon:"sun",text:"揭晓前船上正面救援牌的实际点数之和。背面牌的实际点数之和称为暗点"+(pilotBoost?"，领航加成算在牌内。":"。"),links:["lead","reveal","cover"]},
     ...Object.fromEntries(flags.map((flag,index)=>[flag.key,{
-        title:flag.name,seal:index,category:"终局身份",text:flag.text+" 还需有人为"+flag.name+"亮旗。",
+        title:flag.name,seal:index,category:"终局身份",text:flag.text+" 结算时，场上须有至少一面该身份的旗帜，自己或其他玩家均可亮旗。",
         links:["winning",...[["victory","salvage"],["victory","owner"],["lead","light","smuggler"],["lead","light","customs"],["oath","guild"],["oath","solo"],
             ["victory","wreck"],["victory","insurer"],["lead","ferryman"],["light","snuffer"],["oath","broker"],["oath","alliance"],["match","flag","pledge"],["mismatch","flag","verify"]][index]]
     }]))
