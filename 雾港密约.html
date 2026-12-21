@@ -2659,6 +2659,10 @@ body[data-screen=board] #stage{filter:contrast(1.054) saturate(1.02)}
 
 /* #region 词条例子和正文链接。只有独立正文按钮接受点击，牌上短按仍可选牌。 */
 .rule-pop p{margin:0}
+.rule-pop .rule-voice{
+    margin:0 0 .58em;padding:0 .12em .56em;border-bottom:1px solid #ceaf763d;
+    font:500 1em/1.58 var(--serif);color:#f2d5a0
+}
 .rule-pop .rule-example{
     margin-top:.7em;padding:.44em .72em .55em;border-left:2px solid #cba464;border-radius:0 3px 3px 0;
     background:linear-gradient(110deg,#071721ae,#06162178);color:#e8e6d8;line-height:1.65
@@ -2706,8 +2710,11 @@ body[data-watch="on"] #board:not(:has(.rewind,.result-button)) .fleet{
     height:calc(var(--fleet-end) - var(--fwux-start) - var(--fwux-height));
 }
 body[data-watch="on"] #board:not(:has(.rewind,.result-button)) .ship-window{
-    height:calc(100% - var(--orders) - var(--tag-height) - 8.25vh);
+    /* 留出电报下沿与船顶的空隙，镜头推近时烟囱和桅杆都能看清。 */
+    --watch-gap:.58vh;top:var(--watch-gap);
+    height:calc(100% - var(--orders) - var(--tag-height) - 8.25vh - var(--watch-gap));
 }
+body.no-gl[data-watch="on"] .ship-fallback{font-size:min(13vw,5vh)}
 
 /* 海青底的旧金电报。姓名旁的信封以封蜡标记，正文与操作使用不同颜色。 */
 .fwux-wire{
@@ -2742,6 +2749,28 @@ body[data-watch="on"] #board:not(:has(.rewind,.result-button)) .ship-window{
     font:600 clamp(12px,min(2.85vw,2vh),20px)/1.4 var(--serif);
 }
 
+/* 教学时聚光只落在闻岚谈到的船上。三维画布连同倒影一起取景，牌列、按钮和指针目标保持原位。 */
+.berth[data-watch-ship] .name-plate{
+    color:var(--hue);border-color:currentColor;
+    box-shadow:0 0 .78em color-mix(in srgb,var(--hue) 43%,transparent),inset 0 0 .58em color-mix(in srgb,var(--hue) 17%,transparent)
+}
+.berth[data-watch-ship] .ship-window:after{
+    content:"";position:absolute;pointer-events:none;inset:0 -4% -16%;
+    background:radial-gradient(ellipse at 50% 68%,color-mix(in srgb,var(--hue) 16%,transparent),transparent 65%);
+    mix-blend-mode:screen
+}
+@media(prefers-reduced-motion:no-preference){
+    /* 从电报下沿推近，给两侧的船留出余地。快进、精简、面板和自由末手交回全景。 */
+    body[data-watch=on]:has(.fwux-wire:not(.fwux-still)) #stage{
+        transform-origin:50% var(--fwux-start);transition:transform .72s cubic-bezier(.22,.63,.32,1)
+    }
+    body:has(.fwux-wire:not(.fwux-still)):has(.berth[data-watch-ship="0"]) #stage{transform:translateX(1.05vw) scale(1.04)}
+    body:has(.fwux-wire:not(.fwux-still)):has(.berth[data-watch-ship="1"]) #stage{transform:scale(1.04)}
+    body:has(.fwux-wire:not(.fwux-still)):has(.berth[data-watch-ship="2"]) #stage{transform:translateX(-1.05vw) scale(1.04)}
+    body:has(.fwux-wire:not(.fwux-still)) .berth[data-watch-ship] .ship-window:after{animation:fwaHarborLight .82s ease-out both}
+}
+@keyframes fwaHarborLight{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+
 /* 灯标贴合真实按钮，跟随牌面旋转和牌堆滚动，保留原点击、键盘轮廓和悬停效果。 */
 #board .fwux-beacon:not(.pile-card)::after,
 #board .fwux-beacon.pile-card::before{
@@ -2770,7 +2799,7 @@ body[data-watch="on"] #board:not(:has(.rewind,.result-button)) .ship-window{
 @media(max-aspect-ratio:6/5){
     body[data-watch="on"]{--fwux-start:18.3vh;--fwux-size:clamp(10px,3.36vw,16px)}
     body[data-watch="on"] #board:not(:has(.rewind,.result-button)) .ship-window{
-        height:max(4.5vh,calc(100% - var(--orders) - var(--tag-height) - 5.1vh));
+        top:0;height:max(4.5vh,calc(100% - var(--orders) - var(--tag-height) - 5.1vh));
     }
 }
 @media(max-width:800px) and (max-aspect-ratio:6/5){
@@ -2884,6 +2913,7 @@ body[data-watch="on"] #board:not(:has(.rewind,.result-button)) .ship-window{
 .fwa-voice{max-width:32em;font:600 1.23em/1.68 var(--serif);letter-spacing:.034em;color:#fff1d8;text-wrap:balance}
 .fwa-voice b{display:inline-block;color:var(--aqua);font-size:.81em;letter-spacing:.13em;margin-right:.39em}
 .fwa-note{max-width:34em;color:#c5d8d7;text-wrap:balance;line-height:1.64}
+.fwa-crossing{display:block;color:#f4d59e;margin-bottom:.3em}
 .fwa-acts{display:flex;justify-content:center;gap:.9em;margin-top:.57em}
 .fwa-acts button{min-width:10.2em;height:2.88em;min-height:42px;font-size:1.08em;padding-inline:1.1em}
 [data-kind=watchLetter] .fwa-acts button{min-width:13.5em}
@@ -2997,6 +3027,46 @@ body[data-watch="on"] #board:not(:has(.rewind,.result-button)) .ship-window{
 @keyframes fwaBannerLine{from{opacity:.16}to{opacity:1}}
 /* #endregion */
 
+/* #region 船只特性 · 船牌只显示入港线，牌面一律由当手私报提供 */
+.fleet .name-plate .vessel-name:before,.fleet .name-plate .vessel-name:after{display:none}
+.fleet .vessel-name .ship-line{
+    color:#ffedc7;font:600 .78em/1.12 var(--serif);letter-spacing:0;
+    padding-left:.55em;border-left:1px solid color-mix(in srgb,var(--hue) 64%,transparent)
+}
+.fleet.selecting .plate .vessel-name{font-size:min(2.5vh,1.30vw);gap:.23em;letter-spacing:0}
+.fleet .vessel-actions .rescue-to small{font:600 .82em/1.08 var(--sans);color:#ffebac;letter-spacing:0}
+.fleet .rescue-to:has(small){gap:.36em;letter-spacing:0;padding-inline:0}
+.ship-notice{max-width:32em;margin-inline:auto;text-align:center;color:var(--hue);line-height:1.55}
+.ship-notice p{margin:.36em auto 0;font:400 .94em/1.65 var(--sans);color:#d7e5e4;text-wrap:pretty}
+.harbor-guide .ship-traits{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sheet .card-spread button[data-do="route-read"]{
+    cursor:pointer;outline:1px solid #81d6c4;outline-offset:2px;box-shadow:0 0 .7em #77dec53d
+}
+#sheet .card-spread button[data-do="route-read"]:is(:hover,:focus-visible){outline:2px solid #ffe0a0;box-shadow:0 0 1em #ffc25b61}
+#sheet[data-kind=intelReport]:has(.peek-label[data-rule=secretRoute],.route-open){width:fit-content;min-width:min(94vw,30em);max-width:min(94vw,880px)}
+@media (max-aspect-ratio:6/5){
+    .fleet .name-plate .vessel-name,.fleet.selecting .plate .vessel-name{font-size:min(3.38vw,1.94vh);gap:.18em;letter-spacing:0}
+    .fleet .name-plate .vessel-name .ship-line{padding-left:.34em;font-size:.81em}
+    .fleet .plate.name-plate:before,.fleet .plate.name-plate:after{display:none}
+    .fleet .vessel-actions .rescue-to:has(small){gap:0;flex-direction:column;padding:0;line-height:1.02}
+    .fleet .vessel-actions .rescue-to small{font-size:min(2.7vw,1.44vh)}
+    .harbor-guide .ship-traits{grid-template-columns:1fr}
+}
+@media (min-aspect-ratio:6/5) and (max-aspect-ratio:8/5){
+    .fleet .rescue-to:has(small){flex-direction:column;gap:0;padding:0}
+}
+@media (min-aspect-ratio:8/5) and (max-width:800px){
+    body[data-watch="on"] .fleet .vessel-actions .rescue-to:has(small){gap:.07em}
+    body[data-watch="on"] .fleet .vessel-actions .rescue-to small{font-size:.74em}
+}
+@media (prefers-reduced-motion:no-preference){
+    body:not(.quiet) #sheet .route-open .card-spread:not([data-fwa-peek]) .real-card{animation:routeTurn .32s ease-out backwards}
+    @keyframes routeTurn{from{opacity:.1;transform:perspective(480px) rotateY(78deg)}to{opacity:1;transform:none}}
+}
+.dispatch-limit[data-rule="victory"]{white-space:nowrap;gap:.32em;font-size:.9em}
+.dispatch-limit[data-rule="victory"] b{font-size:1.46em}
+@media(max-width:380px){.dispatch-limit[data-rule="victory"]{font-size:.81em}}
+/* #endregion */
 </style>
 </head>
 <body>
@@ -3092,14 +3162,14 @@ const boatWords=["零","一","两","三"];
 // 短句用于牌底，长句用于身份说明。沿用默认三种身份时的具体解释。
 const brokerWord=["","","两","三","四"][design.brokerKinds];
 const flags=Object.freeze([
-    {key:"owner",name:"船东",tone:"#f6cd80",field:"#75451c",goal:"至少"+boatWords[design.ownerCount]+"船入港",text:"至少"+boatWords[design.ownerCount]+"艘船达到入港线。哪艘船排第一不影响船东。"},
-    {key:"salvage",name:"打捞行",tone:"#ff9a7f",field:"#792e26",goal:design.salvageCount?"仅"+boatWords[design.salvageCount]+"船入港":"没有船入港",text:design.salvageCount?"恰好"+boatWords[design.salvageCount]+"艘船达到入港线。没有船入港也会失利。":"三艘船都没有达到入港线。"},
+    {key:"owner",name:"船东",tone:"#f6cd80",field:"#75451c",goal:"至少"+boatWords[design.ownerCount]+"船入港",text:"至少"+boatWords[design.ownerCount]+"艘船达到各自的入港线。哪艘船排第一不影响船东。"},
+    {key:"salvage",name:"打捞行",tone:"#ff9a7f",field:"#792e26",goal:design.salvageCount?"仅"+boatWords[design.salvageCount]+"船入港":"没有船入港",text:design.salvageCount?"恰好"+boatWords[design.salvageCount]+"艘船达到各自的入港线。没有船入港也会失利。":"三艘船都没有达到各自的入港线。"},
     {key:"customs",name:"海关",tone:"#90d5ff",field:"#164976",goal:"头船 明点"+(design.tie==="customs"?"≥":">")+"暗点",text:"头船上要有正面牌，且明点"+(design.tie==="customs"?"至少与暗点相等":"严格超过暗点")+"。其他船无需达线。"},
     {key:"smuggler",name:"走私客",tone:"#d6afff",field:"#512e71",goal:"头船 暗点"+(design.tie==="smuggler"?"≥":">")+"明点>0",text:"头船要有正面牌作为掩护，且暗点"+(design.tie==="smuggler"?"至少与明点相等":"超过明点")+"。整船都盖着牌时无法获胜。"},
     {key:"alliance",name:"同盟会",tone:"#83e6c2",field:"#0d544a",goal:"恰好两人留同盟会",text:"恰好两人以同盟会立约，不限起手持有者。三人或四人同留都不算。"},
     {key:"broker",name:"掮客",tone:"#ffaac8",field:"#762449",goal:"恰有"+brokerWord+"种身份",text:"四张最终身份牌恰好出现"+brokerWord+"种身份。"+({2:"两两同身份，两组不同。",3:"也就是只有两人同身份，另外两名各不相同。",4:"每人留下的身份都不同。"})[design.brokerKinds]},
-    {key:"insurer",name:"保险商",tone:"#ffdf8a",field:"#735024",goal:design.insuranceGap===1?"有船差 1 点":"有船差 1–"+design.insuranceGap+" 点",text:"至少一艘船尚未入港，且距离本局入港线只差 "+(design.insuranceGap===1?"1":"1 至 "+design.insuranceGap)+" 点。达线和超线都不计。"},
-    {key:"wreck",name:"沉船会",tone:"#ff9c82",field:"#753126",goal:"至少 "+design.wreckCount+" 船未入港",text:"至少 "+design.wreckCount+" 艘船未达本局入港线。空船也算未入港。"},
+    {key:"insurer",name:"保险商",tone:"#ffdf8a",field:"#735024",goal:design.insuranceGap===1?"有船差 1 点":"有船差 1–"+design.insuranceGap+" 点",text:"至少一艘船尚未入港，且距离该船入港线只差 "+(design.insuranceGap===1?"1":"1 至 "+design.insuranceGap)+" 点。达线和超线都不计。"},
+    {key:"wreck",name:"沉船会",tone:"#ff9c82",field:"#753126",goal:"至少 "+design.wreckCount+" 船未入港",text:"至少 "+design.wreckCount+" 艘船未达各自的入港线。空船也算未入港。"},
     {key:"port",name:"港务局",tone:"#a0dbff",field:"#184975",goal:"首尾差 ≤ "+design.portSpread+" 点",text:"三艘船中，最高总点数与最低总点数相差不超过 "+design.portSpread+" 点。空船按零点计算。"},
     {key:"night",name:"夜航者",tone:"#dcb2ff",field:"#502b6f",goal:"至少 "+design.nightCount+" 船暗点领先",text:"至少 "+design.nightCount+" 艘船的暗点严格超过本船明点。全暗的船可以计入，同分和空船不计。"},
     {key:"solo",name:"独行客",tone:"#79e6ce",field:"#0b5a53",goal:"仅一人留独行客",text:"全桌恰好一人以独行客立约。只看最后留下的牌。"},
@@ -3117,7 +3187,7 @@ const familyPool=Object.freeze([
 ]);
 const events=Object.freeze({
     fog:{name:"大雾封港",short:"船医不翻牌",text:"船医只改变点数，保留原朝向。船长仍公开末牌，接船医时照常补至门槛。"},
-    inspection:{name:"海关突检",short:"每船首救翻面",text:"每艘船第一次收到救援时，救援牌立即翻面，计明点。不会发动职业或换旗。"},
+    inspection:{name:"海关突检",short:"每船首救翻面",text:"三艘船首救都翻开，计明点。白鹿号的首救只翻一次。职业和旗帜不变。"},
     passage:{name:"秘密航道",short:"每船第二救 +"+design.passageGain,text:"每艘船第二次收到救援时，这张牌额外 +"+design.passageGain+" 点。可以与领航加成叠加，回手清除。"},
     gale:{name:"逆风航行",short:"入港线 +"+design.galeRise,text:"三艘船的入港线分别提高 "+design.galeRise+" 点。牌桌上显示的入港线已经计入这次变化。"}
 });
@@ -3129,7 +3199,7 @@ function voyageDraw(seed){
     const harbor=design.harborEvent==="random"?draw("event",Object.keys(events)):design.harborEvent;
     return {families,harbor};
 }
-/// <summary>入港线仅在开局计算一次，整局与手册使用同一口径。</summary>
+/// <summary>计算航况和事件共同决定的基础线。各船在此基础上应用自己的门槛。</summary>
 function harborThreshold(condition,harbor){return sailingConditions[condition].threshold+(harbor==="gale"?design.galeRise:0)}
 // 入港数量直接用于身份目标和电脑对下一步的估计。
 const requiredArrivals=design.ownerCount;
@@ -3146,7 +3216,49 @@ const It=Object.freeze([1,2,3,4]);
 const maxForce=It.at(-1);
 /** 船医仅治疗低于这一点数的救援牌。 */
 const medicThreshold=design.medicThreshold;
-/** 航况给出基础入港线，最终门槛由港口事件决定。 */
+// #region 船只特性
+// 船号沿用牌桌、回放和手册的顺序，不随头船优先序变化。
+const [deerShip,whaleShip,falconShip]=Ze;
+// 赤鲸号的固定船规。奖励按投入时的印刷点数计算，和事后的修复无关。
+const whaleLoad=Object.freeze({rise:2,printed:maxForce,gain:1});
+// 三艘船只有救援触发特性，牌面翻转或移动不会重复触发。
+const shipTraits=Object.freeze([
+    Object.freeze({key:"spotlight",name:"众目睽睽",rise:0,short:"首救翻开",
+        voice:"白鹿号的舷窗亮了整整一排。第一只救生艇靠上去，半座码头都看见了。",
+        text:"白鹿号收到的第一张救援牌翻开，计明点。后续照常盖放。首张离船也不重置。",
+        example:["翻开也只是救援","首救放一张 2 点轮机师，大家都看见这张牌。它只出 2 点，既不修船，也不换旗。"]}),
+    Object.freeze({key:"fullLoad",name:"满载而归",rise:whaleLoad.rise,short:"印刷 "+whaleLoad.printed+" 点再加 "+whaleLoad.gain,
+        voice:"赤鲸号满舱的货压低了水线。人手得凑足一队，才绞得动那根缆绳。",
+        text:"赤鲸号的入港线比基础线高 "+whaleLoad.rise+" 点。用印刷 "+whaleLoad.printed+" 点牌救援，额外加 "+whaleLoad.gain+" 点。可与领航和秘密航道叠加。",
+        example:["看牌角，别看修复后的点数","单算船只特性，用 "+whaleLoad.printed+" 点领航员救援可出 "+(whaleLoad.printed+whaleLoad.gain)+" 点，不发动领航。把低点牌修到 "+whaleLoad.printed+" 点，没有这份奖励。"]}),
+    Object.freeze({key:"secretRoute",name:"舱底密语",rise:0,short:"私看一张旧牌",
+        voice:"青隼号的舱板薄。俯身系缆时，底下的悄悄话能听清一句。",
+        text:"救援青隼号后，可私看船上原有的一张盖牌。按位置选，看完原样放回。也可跳过。没有旧盖牌就直接继续。",
+        example:["只看旧牌","船上原有一张明牌、两张盖牌。你送去第四张，只能从原来的两张盖牌里选一张。"]})
+]);
+/// <summary>返回指定船的入港线，不改变总点数或同分排名。</summary>
+/// <param name="base">已计入港口事件的基础线。</param><param name="ship">固定船号。</param>
+/// <returns>该船在本局的实际入港要求。</returns>
+function shipThreshold(base,ship){return base+shipTraits[ship].rise}
+/// <summary>仅在救援落船时按原印刷值取得赤鲸号的额外出力。</summary>
+/// <param name="ship">原救援船号。</param><param name="value">牌角点数。</param><returns>赤鲸号的额外点数。</returns>
+function freightGain(ship,value){return ship===whaleShip&&value===whaleLoad.printed?whaleLoad.gain:0}
+/// <summary>依据行动前的公开事件、次数和本人手牌推导救援结果，供预览与实际落船共用。</summary>
+/// <param name="voyage">当前航程或推演副本。</param><param name="ship">目标船。</param>
+/// <param name="value">救援牌角点数。</param><param name="chain">本手生效的连招。</param>
+/// <returns>翻面、公开加成、总加成和私看资格。总加成不得公开暗牌的原值。</returns>
+function rescueEffect(voyage,ship,value,chain){
+    // 1. 按独立救援次数识别首救和第二救。白鹿与突检同时满足也只翻一次。
+    const prior=voyage?.deliveries[ship]??0;
+    const exposed=prior===0&&(ship===deerShip||voyage?.harbor==="inspection");
+    const passage=prior===1&&voyage?.harbor==="passage"?design.passageGain:0;
+    // 2. 赤鲸奖励与公开加成分开，避免电脑从暗牌加成反推出印刷点数。
+    const publicBonus=(chain==="pilot"?pilotBoost:0)+passage;
+    return {exposed,publicBonus,bonus:publicBonus+freightGain(ship,value),canPeek:ship===falconShip};
+}
+// #endregion
+
+/** 航况给出基础入港线，港口事件与船只特性叠加。 */
 const sailingConditions=Object.freeze({
     storm:Object.freeze({label:"风暴夜",threshold:design.storm}),
     classic:Object.freeze({label:"经典",threshold:design.classic})
@@ -3162,13 +3274,13 @@ const Jt=Object.freeze({
     captain:{
         tile:0,short:"同分优先·补牌",
         note:"选一艘船，让它在最高分并列时优先成为头船。若船上有牌，翻开末牌。若还有备用牌，可从两张中选一张补入手牌。",
-        example:["争头船","白鹿号和赤鲸号并列第一。你指定赤鲸号，它就排在白鹿号前面。两艘船的点数都不变。"]
+        example:["同分才看船序","白鹿号和赤鲸号同为最高分。你指定赤鲸号，它就成为头船。若白鹿号多 1 点，仍由白鹿号领头。入港线各算各的。"]
     },
     pilot:{
         tile:1,short:"私看全船",
         note:"选一艘有救援牌的船，私看船上所有牌，再原位放回。"+(design.pilotBoost?"你下一手救援同一艘船，额外加 "+design.pilotBoost+" 点。":""),
         example:design.pilotBoost?
-            ["看完再救援","私看白鹿号后，你下一手用 2 点牌救援白鹿号。不计港口事件，这张牌算 "+(2+design.pilotBoost)+" 点。救援别的船就没有这份加成。"]:
+            ["赤鲸号的第二次救援","本局有「秘密航道」。你对赤鲸号打出领航员，下一手用印刷 "+whaleLoad.printed+" 点牌送去该船第二救。船只加 "+whaleLoad.gain+"，领航加 "+design.pilotBoost+"，事件加 "+passageGain+"，共 "+(whaleLoad.printed+whaleLoad.gain+design.pilotBoost+passageGain)+" 点。"]:
             ["看完放回","赤鲸号有两张盖牌。只有你能看到这两张牌，关窗后它们仍盖在原位，继续算暗点。"]
     },
     mechanic:{
@@ -3224,12 +3336,12 @@ const Jt=Object.freeze({
     ferryman:{
         tile:11,short:"自己的牌换船",
         note:"将自己投入的一张救援牌移到另一艘船的末尾。保留朝向、实际点数和加成，两艘船的救援次数不变。",
-        example:["移走一张盖牌","把白鹿号上自己盖着的 3 点牌移到青隼号。白鹿号少 3 点，青隼号多 3 点。这张牌仍盖着，成了青隼号的末牌。"]
+        example:["连同加成一起摆渡","你用印刷 "+whaleLoad.printed+" 点牌救援赤鲸号，单算船只奖励是 "+(whaleLoad.printed+whaleLoad.gain)+" 点。把它移到青隼号，仍值 "+(whaleLoad.printed+whaleLoad.gain)+" 点，不能私看。"]
     },
     snuffer:{
         tile:12,short:"盖回救援牌",
         note:"选任意一张正面救援牌，盖回原位。它的实际点数不变，从明点改算暗点。",
-        example:["改变明暗","一艘船原有 5 点明牌、2 点盖牌。盖回其中一张 3 点明牌后，变成明点 2、暗点 5，总计仍是 7 点。"]
+        example:["灯灭以后","白鹿号的首救翻开，计 2 点明点。你把它盖回，改计 2 点暗点。白鹿号收到下一张救援时，首救不会重来。"]
     },
     clerk:{
         tile:13,short:"暗换救援牌",
@@ -3304,12 +3416,14 @@ function nextSeat(seat,sealed){
 /** 在终局翻面前取数。船上公开的牌只影响明点，不会替打出区的身份亮旗。 */
 function fleetFacts(piles,priority,threshold){
     const totals=cargoTotals(piles),order=mn(totals,priority);
-    const saved=order.filter(id=>totals[id]>=threshold);
+    // 头船看实分，入港看各自门槛。赤鲸号可以是头船，同时尚未入港。
+    const thresholds=Ze.map(ship=>shipThreshold(threshold,ship));
+    const saved=order.filter(id=>totals[id]>=thresholds[id]);
     const lead=piles[order[0]];
     const visible=lead.reduce((sum,card)=>sum+(card.hidden?0:card.points),0);
     const darkMargins=piles.map(pile=>pile.reduce((margin,card)=>margin+(card.hidden?card.points:-card.points),0));
-    const shortfalls=totals.filter(value=>value<threshold).map(value=>threshold-value);
-    return {totals,order,saved,visible,concealed:totals[order[0]]-visible,threshold,darkMargins,
+    const shortfalls=totals.map((value,id)=>thresholds[id]-value).filter(gap=>gap>0);
+    return {totals,order,saved,visible,concealed:totals[order[0]]-visible,threshold,thresholds,darkMargins,
         nightShips:darkMargins.filter(n=>n>0).length,spread:totals[order[0]]-totals[order.at(-1)],
         closest:shortfalls.length?Math.min(...shortfalls):null};
 }
@@ -3512,12 +3626,11 @@ function resolveCargo(piles,priority,order,card,step,chain=null,voyage=null){
     const pile=piles[ship];
     // 1. 救援只有点数，职业不发动。移动时连同认识此牌的座位一同移动。
     if(order.kind==="dark"){
-        // 只数真正的救援与追加。移船、取回和原位暗换不增减次数，不会刷新事件。
-        const number=voyage?++voyage.deliveries[ship]:0;
-        const exposed=voyage?.harbor==="inspection"&&number===1;
-        const extra=voyage?.harbor==="passage"&&number===2?design.passageGain:0;
-        const bonus=(chain==="pilot"?pilotBoost:0)+extra;
-        pile.push({seat,...printedCard(card),step,bonus,points:card.value+bonus,hidden:!exposed,readers:[seat]});
+        // 救援和追加共用入口。移动、暗换与取回都不调用此处。
+        const {exposed,publicBonus,bonus}=rescueEffect(voyage,ship,card.value,chain);
+        if(voyage)voyage.deliveries[ship]++;
+        pile.push({seat,...printedCard(card),step,bonus,publicBonus,rescuedAt:ship,
+            points:card.value+bonus,hidden:!exposed,readers:[seat]});
         return "投入一张救援牌";
     }
     // 2. 打出只处理卡面效果，翻开后不连锁发动。报务员不改变进度。
@@ -3558,8 +3671,8 @@ function resolveCargo(piles,priority,order,card,step,chain=null,voyage=null){
             let healed=0;
             for(const entry of pile){
                 if(!reveal&&entry.hidden){
-                    entry.possibilities=possibleValues(entry).map(treat);
-                    entry.minimum=Math.min(...entry.possibilities);
+                    entry.possibilities=possibleValues(entry).map(sample=>({...sample,points:treat(sample.points)}));
+                    entry.minimum=Math.min(...entry.possibilities.map(sample=>sample.points));
                 }
                 // 2. 实际效果使用本次演算副本的点数，牌面公开方式独立于增量。
                 if(entry.points<medicThreshold){
@@ -3633,9 +3746,11 @@ function shipView(pile,id,viewer,finished){
         const hidden=entry.hidden&&!finished;
         const canRead=!hidden||entry.readers.includes(viewer);
         if(!canRead)unknown++;
-        return {step:entry.step,seat:entry.seat,hidden,bonus:entry.bonus,...(finished?{wasHidden:entry.hidden}:{}),
-            minimum:entry.minimum??(It[0]+entry.bonus),
-            ...(entry.possibilities?{possibilities:[...entry.possibilities]}:{}),
+        // 非观察者只接收可以从救援地点、领航和航道事件确定的加成。
+        const publicBonus=entry.publicBonus??entry.bonus;
+        return {step:entry.step,seat:entry.seat,hidden,bonus:canRead?entry.bonus:publicBonus,rescuedAt:entry.rescuedAt,
+            ...(finished?{wasHidden:entry.hidden}:{}),minimum:entry.minimum??(It[0]+publicBonus),
+            ...(entry.possibilities?{possibilities:entry.possibilities.map(sample=>({...sample}))}:{}),
             points:canRead?entry.points:null,role:canRead?entry.role:null,seal:canRead?entry.seal:null,
             ...(entry.seat===viewer?{id:entry.id,value:entry.value}:{})};
     });
@@ -3644,7 +3759,7 @@ function shipView(pile,id,viewer,finished){
 /** 固定已完成的胜负结果，供界面和回放独立读取。 */
 function copyVerdict(result){
     if(!result)return null;
-    return {...result,darkMargins:[...result.darkMargins],totals:[...result.totals],order:[...result.order],saved:[...result.saved],met:[...result.met],flying:[...result.flying],
+    return {...result,thresholds:[...result.thresholds],darkMargins:[...result.darkMargins],totals:[...result.totals],order:[...result.order],saved:[...result.saved],met:[...result.met],flying:[...result.flying],
         winners:[...result.winners],identities:[...result.identities],sealed:[...result.sealed]};
 }
 /** 从行动历史构造座位视角。立约后本人知道身份，其他人只看到立约顺序，直至终局。 */
@@ -3772,13 +3887,19 @@ function nextTable(previous,view,order,replyId=null){
     if(event.trade)event.text+=event.trade==="accepted"?" 双方已盲换。":" 对方谢绝了盲换。";
     if(kind==="dark"||assist){
         const arrival=state.piles[ship].at(-1);
+        // 首救的公开归因只记一次，突检覆盖三船时也不会重复翻面或重复记账。
         if(!arrival.hidden){
-            // 突检属于当手公开事实。任何后续翻面都不回填过往盖牌。
+            event.revealedBy=state.harbor==="inspection"?events.inspection.name:shipTraits[ship].name;
             event.inspected=gt[arrival.role]+" · "+arrival.points+" 点 · "+identityName(arrival.seal);
-            event.text+=" 海关突检，公开"+event.inspected+"。";
+            event.text+=" "+event.revealedBy+"，公开"+event.inspected+"。";
         }
         if(state.harbor==="passage"&&state.deliveries[ship]===2){
             event.passage=design.passageGain;event.text+=" 秘密航道 +"+design.passageGain+"。";
+        }
+        // 电脑只根据位置和自己是否见过来选一张。追加前已修复的末牌已经公开，无需再查。
+        if(ship===falconShip&&(state.automated||seat!==localSeat)){
+            const unseen=state.piles[ship].findLast(entry=>entry.step!==step&&entry.hidden&&!entry.readers.includes(seat));
+            if(unseen)unseen.readers.push(seat);
         }
     }
     if(event.released)event.text+=" 已解押。";
@@ -3804,7 +3925,11 @@ function possibleValues(entry){
     // 不翻牌治疗只转换原先可能的点数，不能读取隐藏真值。自定义牌组也要计入备用牌独有的面值。
     if(entry.possibilities)return entry.possibilities;
     const pool=forceDeck.concat(supplyValues.filter(value=>!forceDeck.includes(value)));
-    return pool.map(value=>value+(entry.bonus??0)).filter(value=>value>=(entry.minimum??It[0]));
+    // 每个样本保留与点数对应的加成，便于模拟修复。移船以后仍按最初的救援地点估算。
+    return pool.map(value=>{
+        const bonus=(entry.publicBonus??entry.bonus??0)+freightGain(entry.rescuedAt,value);
+        return {points:value+bonus,bonus};
+    }).filter(sample=>sample.points>=(entry.minimum??It[0]));
 }
 /** 电脑只按自己的视角推演。样本数、决策扰动与偏好仅影响选牌，不参与胜负。 */
 const opponentPolicy=Object.freeze({
@@ -3927,18 +4052,21 @@ function flagsAfterOrder(view,order,plan){
     if(order.kind==="open")active[order.seat]={seal:plan.banner};
     return new Set(active.filter(Boolean).map(card=>card.seal));
 }
-/** 把当前差距换成有限的达成可能性，随对手剩余行动减少而趋近实际判定。 */
-function charterProspects(facts,threshold,beliefs,uncertainty){
-    const {totals,order,visible,concealed}=facts;
-    // 沿用同一条入港概率曲线，在指定名次处取值。
+/// <summary>分别计算每艘船和自身入港线的距离，再估算各项身份目标。</summary>
+/// <param name="facts">同一份船况样本。</param><param name="beliefs">仅由该座位可见的证据推算的身份关系。</param>
+/// <param name="uncertainty">剩余行动引起的波动。</param><returns>按身份顺序排列的目标达成概率。</returns>
+function charterProspects(facts,beliefs,uncertainty){
+    const {totals,thresholds,visible,concealed}=facts;
+    // 只为估算达线数量按余量排序。头船和首尾差保持原有总点数口径。
+    const margins=totals.map((points,id)=>points-thresholds[id]).sort((a,b)=>b-a);
     const chance=gap=>Math.max(0,Math.min(1,.5+(gap+.5)/(2*uncertainty)));
     const {swing,inflow:perTurn,revealCeiling}=decisionTuning;
     const inflow=Math.max(0,uncertainty*uncertainty-.25)*(perTurn/(swing*swing*Ze.length));
-    const arrival=count=>count===0?1:count>order.length?0:chance(totals[order[count-1]]+inflow-threshold);
+    const arrival=count=>count===0?1:count>margins.length?0:chance(margins[count-1]+inflow);
     const exact=arrival(design.salvageCount)*(1-arrival(design.salvageCount+1));
     const light=visible?1:Math.min(revealCeiling,(uncertainty-.5)/forceDeck.length);
     // 1. 区间目标只统计仍未达线的一段，首尾差和暗点优势逐船评估。
-    const insurance=1-totals.reduce((miss,n)=>miss*(1-(chance(n+inflow+design.insuranceGap-threshold)-chance(n+inflow-threshold))),1);
+    const insurance=1-margins.reduce((miss,gap)=>miss*(1-(chance(gap+inflow+design.insuranceGap)-chance(gap+inflow))),1);
     const wreck=1-arrival(Ze.length-design.wreckCount+1);
     const harbor=chance(design.portSpread-facts.spread);
     const dark=facts.darkMargins.map(margin=>chance(margin-1));
@@ -4002,8 +4130,8 @@ function selectOrder(view,difficulty,random,preferences,opening){
     const contested=view.hand.some(card=>card.seal===flagIndex.port)&&banners.some(card=>card?.seal===flagIndex.night);
     const samples=Array.from({length:policy.samples},()=>view.ships.map(ship=>ship.piles.map(item=>{
         const candidates=item.points==null?possibleValues(item):null;
-        const points=candidates?candidates[Math.floor(random()*candidates.length)]:item.points;
-        return {...item,points,readers:[]};
+        const sample=candidates?candidates[Math.floor(random()*candidates.length)]:null;
+        return {...item,...sample,readers:[]};
     })));
     let best=null,highest=-Infinity;
     for(const order of orders){
@@ -4034,11 +4162,15 @@ function selectOrder(view,difficulty,random,preferences,opening){
         for(const sample of samples){
             const priority=[...view.priority],piles=copyCargo(sample);
             resolveAction(piles,priority,order,plan,view.version+1,chain,{harbor:view.harbor,deliveries:[...view.deliveries]});
-            const odds=charterProspects(fleetFacts(piles,priority,view.threshold),view.threshold,current,uncertainty);
+            const odds=charterProspects(fleetFacts(piles,priority,view.threshold),current,uncertainty);
             if(contested)total-=w.jobCredit*policy.trust*odds[flagIndex.night];
             for(const route of routes)total+=routeScore(route,flying,odds,preferences,future)/routes.length;
         }
-        const attraction=order.kind==="dark"?plan.card.value*(w.forceCredit/maxForce):opportunity(view,order,plan,chain,policy)*w.jobCredit;
+        // 青隼只能看一张原有盖牌，不能预先读取内容。轮机师先公开末牌，追加时排除它。
+        const scouting=order.ship===falconShip&&(order.kind==="dark"||plan.assist)&&!plan.lock&&
+            view.ships[falconShip].piles.some((entry,index,pile)=>entry.points==null&&(!plan.assist||index<pile.length-1));
+        const attraction=(order.kind==="dark"?plan.card.value*(w.forceCredit/maxForce):opportunity(view,order,plan,chain,policy)*w.jobCredit)+
+            (scouting?w.privatePeek*w.jobCredit:0);
         const value=total/samples.length+attraction+policy.noise*(random()-.5);
         if(value>highest){best=order;highest=value}
     }
@@ -4132,12 +4264,36 @@ var Nr=class{
             this.#pending=null;return outcome;
         }finally{this.#busy=false}
     }
-    /// <summary>将接头与交易作为同一手提交。私报只交给参与者，绝不写入公开记录。</summary>
+    /// <summary>青隼号只向操作本人交付旧牌位置。点选时才取出唯一一份牌面，关闭或过手即失效。</summary>
+    /// <param name="table">已完成本次救援的牌局。</param><param name="action">最后的公开行动。</param>
+    /// <returns>一次性查牌入口。没有旧盖牌时无需打断对局。</returns>
+    #routeReport(table,action){
+        if(!this.#interactive||action.seat!==localSeat||action.ship!==falconShip||
+           (action.kind!=="dark"&&!action.assist))return null;
+        // 1. 去掉本次新牌，保留原来的牌序。对背面牌只交付公开的投入者和朝向。
+        const prior=table.piles[falconShip].slice(0,-1);
+        if(!prior.some(entry=>entry.hidden))return null;
+        const slots=prior.map(({seat,hidden,points,role,seal})=>hidden?{seat,hidden}:{seat,hidden,points,role,seal});
+        // 最后一手先按翻牌前的视角展示船和对手，私报关闭再呈现已经完成的终局。
+        const beforeDawn=table.result?tabletopView(tableView({...table,result:null},localSeat)):null;
+        let available=true;
+        // 2. 回读时核对本次局面和牌位。查看不修改朝向、行动记录或真人的可见牌集合。
+        return {kind:"secretRoute",ship:falconShip,slots,beforeDawn,
+            close:()=>{available=false},
+            read:index=>{
+                const entry=prior[index];
+                if(!available||table!==this.#table||!entry?.hidden)return null;
+                available=false;
+                const {seat,points,role,seal}=entry;
+                return {kind:"secretRoute",ship:falconShip,beforeDawn,position:index+1,cards:[{seat,points,role,seal}]};
+            }};
+    }
+    /// <summary>每手只提交一次。查探结果仅交给参与者，不进入公共记录。</summary>
     #finish(view,order,reply){
         const table=nextTable(this.#table,view,order,reply);
         const action=table.log.at(-1);
         const visible=order.seat===localSeat||action.role==="contact"&&action.target===localSeat;
-        const peek=visible?peekCards(table,action,localSeat):null;
+        const peek=this.#routeReport(table,action)??(visible?peekCards(table,action,localSeat):null);
         if(peek?.kind==="contact"&&action.trade){
             peek.trade=action.trade;
             if(reply)peek.received=printedCard(table.hands[localSeat].find(item=>item.id===(localSeat===order.seat?order.extraId:reply)));
@@ -4148,7 +4304,7 @@ var Nr=class{
 };
 // #endregion
     // 只交付本局规则和既有入口，模拟、演练与正式牌局各自持有状态。
-    return Object.freeze({familyPool,events,voyageDraw,harborThreshold,passageGain,targetsPeer,targetsCargo,baseRoles,addedRoles,resourceRoles,ze,Ze,rt,He,gt,flags,flagIndex,forceDeck,medicThreshold,sailingConditions,Jt,identityName,identityGoal,qf,flagCards,resourceChoices,usesRecall,legalOrders,handPlan,chainRules,pilotBoost,chainWindow,activeChain,Nr,resolveCargo,settleVoyage,opponentPolicy,decisionTuning,requiredArrivals,supplyValues,supplyRoles});
+    return Object.freeze({familyPool,events,voyageDraw,harborThreshold,whaleShip,shipTraits,shipThreshold,rescueEffect,passageGain,targetsPeer,targetsCargo,baseRoles,addedRoles,resourceRoles,ze,Ze,rt,He,gt,flags,flagIndex,forceDeck,medicThreshold,sailingConditions,Jt,identityName,identityGoal,qf,flagCards,resourceChoices,usesRecall,legalOrders,handPlan,chainRules,pilotBoost,chainWindow,activeChain,Nr,resolveCargo,settleVoyage,opponentPolicy,decisionTuning,requiredArrivals,supplyValues,supplyRoles});
 }
 // #endregion
 
@@ -4156,11 +4312,11 @@ var Nr=class{
 const design=JSON.parse(document.getElementById("fogbound-design").textContent).values;
 const tableRules=createFogboundRules(design);
 // 页面只同时展示一张牌桌；每次切换保留各引擎自己的配置与状态。
-let {familyPool,events,voyageDraw,harborThreshold,passageGain,targetsPeer,targetsCargo,baseRoles,addedRoles,resourceRoles,ze,Ze,rt,He,gt,flags,flagIndex,forceDeck,medicThreshold,sailingConditions,Jt,identityName,identityGoal,qf,flagCards,resourceChoices,usesRecall,legalOrders,handPlan,chainRules,pilotBoost,chainWindow,activeChain,Nr,resolveCargo,settleVoyage,opponentPolicy,decisionTuning,requiredArrivals,supplyValues,supplyRoles}=tableRules;
+let {familyPool,events,voyageDraw,harborThreshold,whaleShip,shipTraits,shipThreshold,rescueEffect,passageGain,targetsPeer,targetsCargo,baseRoles,addedRoles,resourceRoles,ze,Ze,rt,He,gt,flags,flagIndex,forceDeck,medicThreshold,sailingConditions,Jt,identityName,identityGoal,qf,flagCards,resourceChoices,usesRecall,legalOrders,handPlan,chainRules,pilotBoost,chainWindow,activeChain,Nr,resolveCargo,settleVoyage,opponentPolicy,decisionTuning,requiredArrivals,supplyValues,supplyRoles}=tableRules;
 /// <summary>为牌桌、航行指南与回执装配当前会话的整套规则。</summary>
 /// <param name="rules">普通局的页面规则或值夜局的标准规则。</param>
 function bindTableRules(rules){
-    ({familyPool,events,voyageDraw,harborThreshold,passageGain,targetsPeer,targetsCargo,baseRoles,addedRoles,resourceRoles,ze,Ze,rt,He,gt,flags,flagIndex,forceDeck,medicThreshold,sailingConditions,Jt,identityName,identityGoal,qf,flagCards,resourceChoices,usesRecall,legalOrders,handPlan,chainRules,pilotBoost,chainWindow,activeChain,Nr,resolveCargo,settleVoyage,opponentPolicy,decisionTuning,requiredArrivals,supplyValues,supplyRoles}=rules);
+    ({familyPool,events,voyageDraw,harborThreshold,whaleShip,shipTraits,shipThreshold,rescueEffect,passageGain,targetsPeer,targetsCargo,baseRoles,addedRoles,resourceRoles,ze,Ze,rt,He,gt,flags,flagIndex,forceDeck,medicThreshold,sailingConditions,Jt,identityName,identityGoal,qf,flagCards,resourceChoices,usesRecall,legalOrders,handPlan,chainRules,pilotBoost,chainWindow,activeChain,Nr,resolveCargo,settleVoyage,opponentPolicy,decisionTuning,requiredArrivals,supplyValues,supplyRoles}=rules);
 }
 
 var Dr=Object.freeze(["#f6c86e","#6cc6d6","#f18565","#cba7ef"]),lt=Object.freeze([{key:"deer",className:"远洋客轮",color:"#f1cf90",ink:"#774719",hull:"#e2cd99"},{key:"whale",className:"蒸汽货船",color:"#ff9982",ink:"#9b392d",hull:"#cf4b35"},{key:"falcon",className:"三桅帆船",color:"#73dfce",ink:"#126558",hull:"#318d81"}]),
@@ -4187,10 +4343,15 @@ var Ur=class{
         // 1. 只按已公开的行动数定位电报，不把对手下一手的牌号放进界面。
         const index=Math.min(Math.floor(this.view.version/ze.length),FirstWatchStory.steps.length-1);
         this.watch.index=index;this.watch.line=FirstWatchStory.steps[index];
-        // 2. 选择前指向牌，选择后指向原操作按钮。轮机师的三个合法目标同时可见。
+        // 2. 有自由选船权时只照亮闻岚推荐的泊位，实际许可仍取完整行动表。
         const orders=this.watchOrders;
+        // 仅取指引所需的动作和泊位，给灯光及预选提示使用。无指引时所有表现回到普通牌桌。
+        this.watch.action=orders[0]?.kind;
+        this.watch.focus=orders.length?this.watch.line.focus??null:null;
+        const focus=orders.filter(order=>order.ship===this.watch.line.focus);
+        const targets=focus.length?focus:orders;
         this.watch.beacon=!orders.length?"":this.choice?
-            orders.map(order=>'#board [data-do="place"][data-value="'+watchDestination(order)+'"]').join(","):
+            targets.map(order=>'#board [data-do="place"][data-value="'+watchDestination(order)+'"]').join(","):
             '#board .hand [data-do="card"][data-value="'+orders[0].cardId+'"]';
     }
     /// <summary>按本局第十七手的实际救援重建引擎；保留前二十四手原有的本人快照，不重放私报。</summary>
@@ -4225,7 +4386,7 @@ var Ur=class{
     /** 仅用于窄屏身份索引，不参与对局或回放快照。 */
     directoryOpen=false;
     /** 回看时按当时视角取牌，杜绝把终局揭晓的身份带回牌局。 */
-    get view(){return this.#history[this.#cursor??this.#history.length-1]??null}
+    get view(){return this.intelReport?.beforeDawn??this.#history[this.#cursor??this.#history.length-1]??null}
     get lastStep(){return this.#history.length-1}
     get sealStep(){return this.#lastPlay?this.#lastPlay.version+1:0}
     get lastOpportunity(){return this.#lastPlay&&this.view?.result?this.#history[this.#lastPlay.version]:null}
@@ -4356,6 +4517,12 @@ var Ur=class{
         this.back();
         return this.#acceptOutcome(outcome,null);
     }
+    /// <summary>在原有私报里只翻一张青隼号旧牌，不重复提交救援。</summary>
+    /// <param name="index">从左到右的旧牌下标。</param>
+    readRoute(index){
+        const report=this.intelReport?.read?.(index);
+        if(report)this.#peek=report;
+    }
     /// <summary>每次实际提交只记一条历史，答复邀请不会覆盖自己的最后决策。</summary>
     #acceptOutcome(outcome,localOrder){
         const view=this.#engine.view(0);
@@ -4384,7 +4551,10 @@ var Ur=class{
         if(this.bookTab==="events"){this.historyType="all";this.historySeat="all"}
     }
     back(){
-        if(this.panel==="intelReport")this.#peek=null;
+        if(this.panel==="intelReport"){
+            this.#peek?.close?.();
+            this.#peek=null;
+        }
         if(this.panel)this.#dialogs.pop();
         else if(this.choice)this.choice=null;
         else if(this.replaying)this.endReview();
@@ -4411,22 +4581,22 @@ const FirstWatchStory = {
     // 依次对应全桌已行动零、四、八、十二、十六、二十、二十四手。选牌后以 selected 替换 hint。
     steps: [
         {
-            title: "白鹿号的灯",
-            quote: "白鹿号的灯快熄了。送四点过去，先别声张。",
-            hint: "选四点的理货员。这回只用这张牌的点数。",
-            selected: "点白鹿号的「救援」。牌盖着上船，不发动职业，也不换旗。"
+            title: "白鹿号的灯", focus: 0,
+            quote: "看见那排灯了吗？头一张送上白鹿号，谁也藏不住。",
+            hint: "选两点的轮机师。船名旁的数字是这艘船的入港线。",
+            selected: "点白鹿号「救援」。首救翻开，出 2 点，不修船也不换旗。"
         },
         {
-            title: "雾里一声笛",
-            quote: "我也往白鹿号送了一张。想看？叫领航员去。",
-            hint: "选领航员。打出能发动职业，还会升起牌底的旗。",
-            selected: "点白鹿号的「打出」。你会挂上海关旗，私看全船。"
+            title: "赤鲸吃水深", focus: 1,
+            quote: "看赤鲸号，甲板都快贴着水了。它要多两点才能入港。",
+            hint: "选领航员。打出会发动职业，升起牌底的旗。",
+            selected: "点赤鲸号「打出」。挂海关旗，私看全船，不加点。"
         },
         {
-            title: "沿原航道",
-            quote: "关岳又送了一张。趁灯还亮着，跟上白鹿号。",
-            hint: "选三点的接头人。领航后的下一手，轮到你了。",
-            selected: "点白鹿号的「救援」。紧跟领航救同一艘船，多得一点。"
+            title: "满载而归", focus: 1,
+            quote: "印着四点的牌，救赤鲸号能顶五点。趁航道还开着！",
+            hint: "选四点的理货员。悬停或长按船名可查船只特性。",
+            selected: "点赤鲸号「救援」。满载、领航、秘密航道各加 1 点。"
         },
         {
             title: "一封转交的信",
@@ -4435,26 +4605,28 @@ const FirstWatchStory = {
             selected: "点牌堆里的守灯人，连牌底身份一起取回手中。"
         },
         {
-            title: "第八张，到了",
-            quote: "我的船东旗还挂着，船东的印章却到了你手里。",
-            hint: "起手七张没有船东，第八张带来了新身份。选两点的轮机师。",
-            selected: "信使已替你换上打捞行旗。任选一艘船点「救援」。"
+            title: "第八张，到了", focus: 2,
+            quote: "船东旗还在我这儿。第八张牌上的船东印，归你了。",
+            hint: "选接头人。青隼号舱底有几句悄悄话，想听就靠过去。",
+            selected: "点青隼号「救援」可私看一张旧盖牌。你也可以救别船。"
         },
         {
-            title: "两盏灯",
-            quote: "我换了旗。灯还是那盏灯，可得看清替谁点。",
-            hint: "看两张守灯人的牌底，选印着「守约者」的那张。",
-            selected: "点白鹿号的「打出」，翻开全船，换上守约者旗。"
+            title: "两盏灯", focus: 0,
+            quote: "我换旗了。你手里那两盏灯，可得看清替谁点。",
+            hint: "船长让白鹿号同分时优先。选印着「守约者」的守灯人。",
+            selected: "点白鹿号「打出」，翻开全船，换上守约者旗。"
         },
         {
             title: "最后一封",
-            quote: "三封信都上了蜡。你的信里，想留下哪个名字？",
-            hint: "有人挂同名旗，目标也达成，同身份就一起赢。选要用掉的牌。",
-            selected: "这一手由你定。结算后只剩一张，就自动立约、停手。"
+            quote: "领头的船也未必能进港。你的信里，想留谁的名字？",
+            hint: "选要用掉的牌。有同名旗且目标达成，同身份一起赢。",
+            selected: "这一手由你定。剩下那张牌决定身份，立约后停手。"
         }
     ],
-    // 仅在领航员的私报窗口显示，关窗后不给出任何牌面或点数回顾。
-    privateHint: "看完照原样放回。要是有人问起，就说海上雾重。",
+    // 私报内只在对应阶段显示一句对白。看完放回，电报和行动记录都不补写牌面。
+    pilotHint: "这张牌原印四点，救赤鲸号就成了五点。看完，照原样放回。",
+    routeHint: "挑一张旧牌背。船上只让你听一句，也可以转身就走。",
+    privateHint: "记住你看见的东西。离开这里，可没人替你记着。",
 
     /// <summary>晨钟响后按已公开的终局结果讲明末手、立约身份、旗与入港目标的关系。</summary>
     /// <param name="view">教学局结算完成的玩家视角，含公开行动记录与引擎裁决。</param>
@@ -4482,7 +4654,14 @@ const FirstWatchStory = {
         const last = log.at(-1);
         const move = last.kind === "dark" ? "你救援了" + He[last.ship] : "你翻开" + He[last.ship] + "的牌，没加点";
         const hint = move + "。共 " + result.saved.length + " 艘入港，" + (result.met[identity] ? "符合" : "不符合") + name + "「" + identityGoal(identity) + "」的约定。";
-        return { title, quote, hint };
+        // 4. 比较已揭晓的实际点数与各自入港线，随末手选择重算。不能在私报或复盘中提前读出。
+        const lead = result.order[0], line = result.thresholds[lead];
+        const rank = He[lead] + "以 " + result.totals[lead] + " 点成为头船";
+        const crossing = result.saved.includes(lead)
+            ? rank + "，达到本船的 " + line + " 点入港线。各船单独判定。"
+            : rank + "，离 " + line + " 点入港线还差 " + (line - result.totals[lead]) + " 点。" +
+                result.saved.map(ship => He[ship] + " " + result.totals[ship] + " 点已入港。").join("");
+        return { title, quote, hint, crossing };
     }
 };
 // #endregion
@@ -4496,13 +4675,13 @@ const FirstWatchStory = {
 /// </remarks>
 const FirstWatchScript=(()=>{
     // R1 第八张牌的前二十四手。前两位补 c 为牌号，D 救援，O 打出，R 回手，T 验印。
-    // 第十七手由玩家选船，星号表示保留该牌的全部合法救援目标。
+    // 头三手依次体验白鹿首救、赤鲸领航和第二救。第十七手推荐青隼，星号保留其他合法救援目标。
     const prefix=[
-        "0hD0","0mD0","0rD1","0gD2",
-        "0pO0","0qD1","0bD0","04D2",
-        "0lD0","0aO0","07D1","0kD1",
+        "0dD0","0mD0","0rD1","0gD2",
+        "0pO1","0qD0","0bO0","04D2",
+        "0hD1","0aO0","07D2","0kD1",
         "01R10","06D0","0nD0","08O2",
-        "0dD*","02O0","03O0","0oO0",
+        "0lD*","02O0","03O0","0oO0",
         "05O0","0eD2","0jO1","0sT1"
     ];
     // 引擎版本等于已完成手数，正好对应下一条指令及该手完成后的公开日志下标。
@@ -4636,12 +4815,15 @@ const FirstWatchUX=(()=>{
         }
         if(session.panel||session.directoryOpen){
             clear();
-            if(session.panel==="intelReport"){
+            if(session.panel==="intelReport"&&session.intelReport){
                 const actions=document.querySelector('#sheet[open][data-kind="intelReport"] .sheet-acts');
                 if(actions){
                     reminder=document.createElement("p");
                     reminder.className="fwux-private";
-                    reminder.textContent="闻岚 · "+FirstWatchStory.privateHint;
+                    const report=session.intelReport;
+                    const words=report.kind==="pilot"?FirstWatchStory.pilotHint:
+                        report.slots?FirstWatchStory.routeHint:FirstWatchStory.privateHint;
+                    reminder.textContent="闻岚 · "+words;
                     actions.before(reminder);
                 }
             }
@@ -4741,7 +4923,7 @@ const FirstWatchArt = (() => {
                 <div class="fwa-caption">雾港第一夜　·　${morning ? "晨钟" : "夜班交接"}</div>
                 <h2 id="sheet-heading">${plain(line.title)}</h2>
                 <p class="fwa-voice"><b>闻岚</b><span>“${quote}”</span></p>
-                <p class="fwa-note">${plain(line.hint)}</p>
+                <p class="fwa-note">${line.crossing?`<span class="fwa-crossing">${plain(line.crossing)}</span>`:""}${plain(line.hint)}</p>
                 <div class="fwa-acts">
                     ${morning ? `<button class="primary" data-do="watch-report">${ve("book")}查看战报</button>
                     <button class="secondary" data-do="watch-retry">${ve("return")}重试末手</button>`
@@ -4861,29 +5043,34 @@ const FirstWatchArt = (() => {
         });
     }
 
-    /// <summary>在领航员私报关闭前同步采样，绝不等待动画。只读取未翻转的外框。</summary>
+    /// <summary>关闭教学私报前，只采样未翻转的卡槽外框和本次归还位置，不保存牌面。</summary>
     /// <param name="session">原生返回动作分发前、当前仍可见的教学会话。</param>
     function foldIntel(session) {
         foldedBoxes = null;
-        if (!session.watch || session.replaying || session.panel !== "intelReport" ||
-            session.intelReport?.kind !== "pilot" || session.reduced || session.background) return;
+        const report = session.intelReport;
+        // 1. 跳过查牌、已经结算、回放和精简模式均不产生飞牌。
+        if (!session.watch || session.replaying || session.reduced || session.background ||
+            !report?.cards || report.beforeDawn || (report.kind !== "pilot" && !report.position)) return;
+        // 2. 领航员整船依次归位，舱底密语只把挑出的那一张送回自己的槽位。
         const nodes = document.querySelectorAll('#sheet[open][data-kind="intelReport"] .card-spread .real-card');
-        foldedBoxes = Array.from(nodes, node => tableBox(node));
+        foldedBoxes = Array.from(nodes, (node, index) => ({
+            box: tableBox(node), slot: report.position == null ? index : report.position - 1
+        }));
     }
 
     /// <summary>私报已由宿主销毁。用公开行动中的船号寻找原顺序的救援位，只画无文字的背面。</summary>
-    /// <param name="boxes">关闭前私报卡槽的中心与宽高。</param>
+    /// <param name="boxes">关闭前私报卡槽的几何信息与归还位置。</param>
     /// <param name="ship">最新公开行动指向的泊位序号。</param>
     /// <param name="seconds">当前飞牌节拍。</param>
     function returnBacks(boxes, ship, seconds) {
         const berth = document.querySelectorAll("#board .fleet .berth")[ship];
         if (!berth) return;
         const slots = Array.from(berth.querySelectorAll(".in-water .slip"), node => tableBox(node));
-        if (!boxes.length || boxes.length !== slots.length || boxes.includes(null) || slots.includes(null)) return;
+        if (!boxes.length || boxes.some(({box,slot}) => !box || !slots[slot])) return;
         // 1. 各牌原位对应。新图层只用公用牌背纹理，不克隆私报、不遮盖真实救援位。
         playFlight(seconds * .77, run => {
-            boxes.forEach((from, index) => {
-                const to = slots[index];
+            boxes.forEach(({box:from,slot}, index) => {
+                const to = slots[slot];
                 const back = run.layer("fwa-back");
                 back.style.width = from.width + "px";
                 back.style.height = from.height + "px";
@@ -4923,8 +5110,8 @@ const FirstWatchArt = (() => {
         else entrance = null;
         if (session.background || session.offlineGraphics || session.reduced ||
             matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        // 2. 只有领航员当次的原生面板内绘制翻牌。回桌时只消费几何信息和已公开的落船位置。
-        if (panel === "intelReport" && session.intelReport?.kind === "pilot") {
+        // 2. 只翻开本次允许看的实牌。挑选旧牌时不翻牌，离开时只消费外框和归还位置。
+        if (panel === "intelReport" && (session.intelReport?.kind === "pilot" || session.intelReport?.position)) {
             const spread = document.querySelector('#sheet[open][data-kind="intelReport"] .card-spread');
             if (spread) spread.dataset.fwaPeek = session.fast ? "fast" : "full";
         } else if (!panel && boxes) {
@@ -9870,7 +10057,8 @@ clear(){
 // 让水线跟随实时转向，悬停时浪花与船壳保持接触。
 c.bearing.value=r.sway.rotation.y,c.clock.value=n,c.focus.value=r.selected,c.ready.value=Number(this.#M),c.pulse.value=r.wake;
 // 行动灯光复用海港时钟，落牌波纹与指示灯只取较亮的一项。
-const focused=!this.#p&&s===this.#lantern;
+// 闻岚的电报照亮当前泊位。主动悬停或聚焦另一艘船时先响应玩家，收起电报后还原。
+const focused=!this.#p&&s===(this.#lantern??this.#_);
 r.lantern=focused?(this.#d?1:r.lantern+(1-r.lantern)*(1-Math.exp(-t*17))):0;
 c.lantern.value=r.lantern;
 r.light.material.uniforms.beacon.value=Math.max(r.wake,.92*r.lantern);
@@ -9931,7 +10119,7 @@ function renderConditions(session){
         <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65">
         ${key==="storm"?'<path fill="currentColor" stroke="none" d="M23 2 10 17h8l-3 10L30 11h-9z"/>':'<path d="M19 5a9 9 0 1 0 11 11A10 10 0 0 1 19 5Z"/>'}
         <path d="M2 26q4 4 9 0t9 0 9 0 9 0M2 32q4 4 9 0t9 0 9 0 9 0"/></svg>
-        <span><b>${rule.label}</b><small>入港线 ${harborThreshold(key,design.harborEvent)} 点${design.harborEvent==="random"?"起":""}</small></span></button>`).join("")}</div>`;
+        <span><b>${rule.label}</b><small>基础线 ${harborThreshold(key,design.harborEvent)} 点${design.harborEvent==="random"?"起":""}</small></span></button>`).join("")}</div>`;
 }
 function Dc(i){let e=Fi[i.panel==="restart"?i.nextDifficulty:i.difficulty];return`<div class="difficulty" role="group" aria-label="对手难度">
         <button data-do="difficulty" data-value="-1" aria-label="上一种难度">${ve("prev")}</button>
@@ -9977,29 +10165,65 @@ function configure(rules){
     const {gt,Jt,events,flags,chainRules,forceDeck,pilotBoost,sailingConditions}=rules;
     // 1. 身份名、门槛、连招和港口事件直接引用规则，示例仅用于解释。
     emblems=flags;
-    // 职业浮窗和航行指南共用完整效果。只在这里补充牌例、结算边界以及当前启用的连招。
+    // 2. 牌例只用本版规则与虚构局面。调节航况、连招或事件值时，普通局与手册同步重算。
+    const {shipThreshold,whaleShip,passageGain}=rules;
+    const baseLine=sailingConditions.classic.threshold;
+    const redLine=shipThreshold(baseLine,whaleShip);
+    const galeLine=rules.harborThreshold("classic","gale");
+    const redSample=rules.rescueEffect(null,whaleShip,4,null).bonus;
+    const leadExample=["领跑也可能进不了港",`经典航况下没有逆风。白鹿号 ${baseLine} 点，赤鲸号 ${redLine-1} 点，青隼号更低。赤鲸号是头船，还差 1 点才入港。只有白鹿号入港。`];
+    const eventExamples={
+        fog:["雾中有灯","白鹿号首救仍翻开。船医救护盖牌时，牌背朝上，仍计暗点。"],
+        inspection:["白鹿号只翻一次","第一次救援白鹿号，船只特性与突检同时生效。牌面朝上，职业不发动，旗不变。"],
+        passage:["第二救与船只各算一份",`用印刷 4 点牌完成赤鲸号的第二救。不计领航，船只加 ${redSample}，航道加 ${passageGain}，共 ${4+redSample+passageGain} 点。`],
+        gale:["经典航况遇逆风",`白鹿号与青隼号要 ${galeLine} 点。赤鲸号要 ${shipThreshold(galeLine,whaleShip)} 点。船名旁已经算好，无需再加。`]
+    };
+    // 同一组船况可以支持不同的身份判断。数量可调的身份只说明如何数，不写死胜负。
+    const identityExamples={
+        owner:leadExample,
+        salvage:leadExample,
+        insurer:["差多少看本船",`经典航况下没有逆风。赤鲸号 ${redLine-1} 点，离自己的 ${redLine} 点线只差 1 点，符合要求。`],
+        wreck:["逐船对线",`经典航况下没有逆风。白鹿号和赤鲸号都是 ${baseLine} 点。白鹿号已入港，赤鲸号算一艘未入港。`],
+        customs:["即使头船未入港","赤鲸号领头，明点 5、暗点 3。即使它没入港，海关的明暗要求也达成。"],
+        smuggler:["全暗也要留掩护","青隼号领头，5 点全暗。翻开其中一张 1 点牌后，明点 1、暗点 4，满足走私客的要求。"],
+        port:["只比总点数",`白鹿号 ${baseLine} 点，赤鲸号 ${baseLine+1} 点，青隼号 ${baseLine-1} 点。首尾差 2 点，无须减掉各船的入港线。`],
+        night:["私看不会点灯","青隼号原有 3 点盖牌。再盖放 2 点并私看旧牌，仍是 5 点暗点。这艘船计入目标。"],
+        alliance:["数留下的印章","你和另一人留下同盟会，另外两人都留下别的身份。即使只有你挂同盟会旗，你们两人也一起赢。"],
+        broker:["只数种类","两人留「掮客」，一人留「船东」，一人留「海关」。四张牌共有三种身份，挂着几种旗不影响这个数字。"],
+        solo:["自己也能挂旗","你打出独行客牌亮旗，之后用救援保旗。只有你留下独行客，就能独自达成这份密约。"],
+        guild:["两对印章","两人留「共济会」，另两人留「船东」。两对成立，共济会仍要有人亮旗，船东另看自己的目标。"],
+        loyal:["逐人比对","你挂守约者旗，最后也留下守约者，就计一人。其他人各自比对自己的旗与身份。"],
+        rebel:["举旗的人可以另有打算","你挂船东旗，最后留下叛旗者，算一人。你仍需要桌上有人挂叛旗者旗。"]
+    };
+    // 3. 职业与原有航行指南共用效果。只在浮窗中补充与船只的联动和已启用的连招。
     const crewDetails={
-        captain:"空船也能选。跳过补牌可留到下次，选了一张，另一张就离场。",
-        mechanic:chainRules.keeper?"若上一手对同船打出守灯人，再从其余可修复的正面牌中修一张。先选点数最低的，同点选最靠左的。":undefined,
-        keeper:chainRules.keeper?"下一手对同船打出轮机师，有机会再修一张正面牌。":undefined,
-        medic:chainRules.captain?"若上一手对同船打出船长，符合条件的牌直接补到 "+rules.medicThreshold+" 点，取代普通加点。":undefined,
-        notary:"可以跳过。同时只能押印一张。",
-        contact:"对方可以谢绝。即使没有成交，双方仍能得知共有身份。",
+        captain:"可以选空船。跳过补牌可留到下次，选了一张，另一张就离场。",
+        pilot:chainRules.pilot?"只打出领航员，不会给船加点。换船救援就接不上连招。":"私看不改变明暗点，也不算救援。",
+        mechanic:"赤鲸号只奖励印刷 4 点牌。修到 4 点不补奖，追加救援照常触发船只特性。"+(chainRules.keeper?"接守灯人时，从其余可修复的正面牌中再修最低的一张，同点取最左。":""),
+        diver:"捞走赤鲸号上的牌，船只奖励也随之扣除。再用它救援时按新船重算。",
+        radio:"想看船上的牌，可用领航员，或救援青隼号后私看一张旧盖牌。",
+        keeper:"翻开不再触发船只特性。"+(chainRules.keeper?"下一手对同船打出轮机师，有机会再修一张正面牌。":""),
+        medic:"是否救护看加成后的实际点数。"+(chainRules.captain?"若上一手对同船打出船长，符合条件的牌直接补到 "+rules.medicThreshold+" 点，取代普通加点。":""),
+        courier:"船上的救援牌由潜水员取走。信使只从打出牌堆取牌。",
+        notary:"可以跳过。同时只能押印一张。用盖印牌救援时解押，这手仍保旗。",
+        contact:"对方可以谢绝。即使没有成交，双方仍能得知开局共有的身份。",
+        inspector:"救援会保旗。即使船上的牌翻开，牌底身份也不能证明对方留下了什么。",
+        ferryman:"移船不触发船只特性。移入赤鲸号不补奖，移入白鹿号也不消耗首救。",
         snuffer:"只要这张牌仍盖着，之后就能用理货员暗换它。",
-        clerk:"新牌用你的印刷点数，不继承旧加成。暗换不增加救援次数。"
+        clerk:"新牌按印刷值计，不继承旧加成。暗换不算救援。换入赤鲸号不额外加点，换入青隼号不能私看。"
     };
     ruleBook=Object.freeze({
     ...Object.fromEntries(Object.entries(Jt).map(([role,card])=>[role,{
         title:gt[role],category:"船员职业",text:card.note,example:card.example,after:crewDetails[role],
         links:({
-            captain:["supply","priority",...(chainRules.captain?["medic","combo"]:[])],
-            pilot:["peek",...(chainRules.pilot?["combo"]:[])],
+            captain:["supply","priority","lead",...(chainRules.captain?["medic","combo"]:[])],
+            pilot:["peek","fullLoad","passage",...(chainRules.pilot?["combo"]:[])],
             mechanic:["repair","assist",...(chainRules.keeper?["combo"]:[])],
-            diver:["recall","cargo"],radio:["peek","seal"],
-            keeper:["reveal",...(chainRules.keeper?["combo"]:[])],
+            diver:["recall","cargo","fullLoad"],radio:["peek","seal"],
+            keeper:["reveal","spotlight",...(chainRules.keeper?["combo"]:[])],
             medic:["reveal","harbor",...(chainRules.captain?["combo"]:[])],
             courier:["recall","discard"],notary:["pledge","release","oath"],contact:["meet","trade","seal"],
-            inspector:["verify","match","mismatch"],ferryman:["moveCargo","top"],snuffer:["cover","light"],
+            inspector:["verify","match","mismatch"],ferryman:["moveCargo","top","secretRoute"],snuffer:["cover","light","spotlight"],
             clerk:["exchange","recall","oath"]
         })[role]
     }])),
@@ -10054,14 +10278,14 @@ function configure(rules){
         title:"暗换",icon:"cards",category:"救援区",
         text:"打出理货员，先选任意玩家盖着的一张救援牌，再选自己的另一张手牌。不能预看。新牌由你原位盖放，旧牌连同身份入手，恢复印刷值。",
         example:["最后两张","你打出理货员，用唯一余牌换走一张盖牌。换来「夜航者 · 船长」时，你立即以夜航者立约。"],
-        after:"暗换不增加救援次数。换入的是整张牌，与盲换不同。",
+        after:"整张牌带着身份回手。暗换不增加救援次数，也不触发船只特性。",
         links:["clerk","recall"]
     },
     moveCargo:{
         title:"移船",icon:"ship",category:"救援区",
         text:"摆渡人只移动你投入的一张救援牌，放到另一艘船的末尾。投入者、正反面、修复和加成都保留。两艘船的救援次数不变。",
         example:["移动已修复的牌","一张 1 点牌修到 4 点。移船时，原船少 4 点，新船也得到 4 点。"],
-        links:["ferryman","top","recall"]
+        links:["ferryman","top","recall","deliveries"]
     },
     cover:{
         title:"盖回",icon:"cards",category:"救援区",
@@ -10089,48 +10313,53 @@ function configure(rules){
     },
     repair:{
         title:"修复",icon:"anchor",category:"救援区",
-        text:"轮机师公开船上的末牌，把基础点数修到 4，已有的救援加成保留。修复只改变船上的实际点数。回手时仍按原来的印刷值。",
+        text:"轮机师公开船上的末牌，把基础点数修到 4，已有的救援加成保留。修到 4 点不会得到赤鲸号的印刷点数奖励。回手时仍按原来的印刷值。",
         example:["修好再取走","一张没有额外加成的 1 点牌修到 4 点。潜水员取走它，船上减 4 点，拿到的牌是 1 点。"],
         links:["mechanic","assist","combo"]
     },
     deliveries:{
         title:"救援次数",icon:"anchor",category:"港口事件",
-        text:"每艘船单独计数。普通救援与轮机师的追加救援各算一次。移船、暗换、盖回和回手都不改变次数，船被清空也不会重新开始。",
+        text:"每艘船单独计数。普通救援与轮机师的追加救援各算一次。移船、暗换、盖回和回手都不改变次数，清空白鹿号也不能再触发首救。",
         example:["首救只有一次","第一张救援牌被取走后，下一次救援这艘船仍是第二次。"],
         links:["inspection","passage"]
     },
     ...Object.fromEntries(Object.entries(events).map(([key,event])=>[key,{
-        title:event.name,icon:"compass",category:"港口事件",text:event.text,
-        links:({fog:["medic","reveal"],inspection:["deliveries","reveal"],passage:["deliveries","recall"],gale:["victory","harbor"]})[key]
+        title:event.name,icon:"compass",category:"港口事件",text:event.text,example:eventExamples[key],
+        links:({fog:["medic","reveal","spotlight"],inspection:["deliveries","reveal","spotlight"],passage:["deliveries","fullLoad","combo"],gale:["victory","harbor"]})[key]
+    }])),
+    ...Object.fromEntries(rules.shipTraits.map((trait,id)=>[trait.key,{
+        title:trait.name,category:rules.He[id]+" · 船只特性",icon:"ship",voice:trait.voice,text:trait.text,example:trait.example,
+        links:[["inspection","deliveries","snuffer","keep"],["rescue","victory","assist","combo","repair"],["peek","assist","cargo","exchange"]][id]
     }])),
     play:{title:"打出",icon:"sun",text:"发动职业效果，正面放入打出牌堆，通常换成这张牌的旗。押印可保旗。打出牌本身不提供救援点数。",links:["combo","notary"]},
-    rescue:{title:"救援",icon:"anchor",text:"将手牌盖入救援区，计入船锚点数。保留当前旗，职业不发动。留意本局事件与领航加成。",links:["play","harbor","reveal"]},
-    cargo:{title:"救援区",icon:"ship",text:"救援牌从左至右排列。摆渡人移至新船末尾，理货员原位暗换。私看不改变牌的朝向。",links:["reveal","diver"]},
+    rescue:{title:"救援",icon:"anchor",text:"用牌角点数支援一艘船，保留当前旗，不发动职业。通常盖放。白鹿号首救翻开，赤鲸号奖励印刷 4 点牌，青隼号可私看一张旧盖牌。",links:["spotlight","fullLoad","secretRoute","assist","harbor"]},
+    cargo:{title:"救援区",icon:"ship",text:"救援牌从左至右排列。摆渡人移至新船末尾，理货员原位暗换。私看不改变牌的朝向。",links:["reveal","diver","rescue"]},
     top:{title:"末牌",icon:"cards",text:"本船救援区最右边的牌。移船会把牌放到末尾，暗换则留在原位置。取走末牌后，前一张成为末牌。",links:["mechanic","captain"]},
-    peek:{title:"私看",icon:"spy",text:"只在这一次查看牌面，看完按原位放回。其他人看不到内容，牌的朝向不变。",links:["reveal","pilot","radio"]},
+    peek:{title:"私看",icon:"spy",text:"只在这一次查看牌面，看完按原位放回。其他人看不到内容，牌的朝向不变。青隼号只允许看一张原有盖牌，领航员可以看全船。",links:["reveal","pilot","radio"]},
     reveal:{title:"公开",icon:"sun",text:"把指定的救援牌翻到正面，所有人都可以看到。翻开不发动职业效果，私看也不会将它盖回。",links:["keeper","medic"]},
     discard:{title:"打出牌堆",icon:"log",text:"每人最近一次打出决定所挂的旗。押印期间可以保旗。信使能取走任何人的非信使牌，原效果和已亮的旗保留。",links:["recall","notary"]},
     recall:{title:"回手",icon:"return",text:"可以拿自己或别人的牌。潜水员取救援牌，信使取非信使打出牌，理货员暗换盖牌。整张牌连同身份入手，恢复印刷值。拿到牌不会额外换旗。",example:["身份随整张牌转手","你打出海关信使，取走对手打出的「船东 · 船长」。通常你挂海关旗，对方的旗保留。最后留下船长，就以船东立约。"],links:["exchange","trade","oath"]},
     hand:{title:"手牌",icon:"cards",text:`起手 ${forceDeck.length} 张。每张都可以打出或救援。效果全部结算后只剩一张手牌，就按它的身份章立约。`,links:["recall","supply"]},
     supply:{title:"备用牌",icon:"cards",text:"打出船长时，可从两张备用牌中选一张加入手牌，另一张离场。不补牌时保留备用牌。每人只有一份。",links:["oath"]},
-    assist:{title:"追加救援",icon:"anchor",text:"轮机师先修复末牌，再从手中额外选一张牌救援同一艘船。可以跳过。追加后必须至少剩一张手牌。",example:["还剩三张","打出轮机师，再追加一张。最后一张立即立约。起手只剩两张时，只能修复，不能追加。"],after:"追加也算一次救援。用盖印牌追加会解押。",links:["deliveries","oath"]},
-    combo:{title:"连招",icon:"compass",text:Object.keys(chainRules).length?"打出前一个职业后，自己紧接着的下一手对同一艘船接招。其他人的行动不会打断。":"当前配置未启用职业连招。",lines:Object.entries(chainRules).map(([role,rule])=>gt[role]+" → "+(rule.next==="dark"?"救援":gt[rule.next])+"，"+rule.tip)},
-    priority:{title:"头船同分时优先",icon:"compass",text:"最高点并列时，排在左边的船是头船。只决定名次，不影响各船是否入港。打出船长，将指定船移到最左，其他船的顺序不变。",links:["victory"]},
+    assist:{title:"追加救援",icon:"anchor",text:"轮机师先修复末牌，再从手中额外选一张牌救援同一艘船。可以跳过。追加后必须至少剩一张手牌。",example:["还剩三张","打出轮机师，再追加一张。最后一张立即立约。起手只剩两张时，只能修复，不能追加。"],after:"追加也计救援次数，照常触发白鹿号首救、赤鲸号奖励或青隼号私看。用盖印牌追加会解押。",links:["deliveries","oath"]},
+    combo:{title:"连招",icon:"compass",text:Object.keys(chainRules).length?"打出前一个职业后，自己紧接着的下一手对同一艘船接招。其他人的行动不会打断。":"当前配置未启用职业连招。",example:chainRules.pilot?Jt.pilot.example:undefined,links:["fullLoad","passage"],lines:Object.entries(chainRules).map(([role,rule])=>gt[role]+" → "+(rule.next==="dark"?"救援":gt[rule.next])+"，"+rule.tip)},
+    priority:{title:"头船同分时优先",icon:"compass",text:"最高点并列时，排在左边的船是头船。只决定名次，不影响各船是否入港。打出船长，将指定船移到最左，其他船的顺序不变。",links:["lead","victory","captain"]},
     seal:{title:"身份章",icon:"seal",text:"卡面下方的彩带写明身份与个人目标。每人起手三种身份，还能通过回手拿到其他身份。最后一张牌决定你以哪个身份立约。",links:["flag","oath","hand"]},
     flag:{title:"亮旗",icon:"seal",text:"头像旁的旗公开可见。打出通常按牌底身份亮旗，押印期间可以保旗。救援、回手或被别人取走牌都不另换旗。",example:["旗与身份可以不同","你挂着「船东旗」，最后留下海关牌，就以海关立约。你的旗仍能帮助留下船东的玩家。"],links:["switchFlag","winning","oath"]},
     oath:{title:"立约",icon:"lock",text:"行动结算完只剩一张手牌，就以它的身份秘密立约并停手。四人都立约后才揭晓，不按先后分胜负。",example:["先结算，再数牌","只剩两张时，打出信使并取回一张，仍有两张，还能行动。打出理货员并完成暗换，只剩换回的一张，立刻立约。"],links:["winning","flag","recall"]},
-    victory:{title:"入港线",icon:"trophy",text:`一艘船的救援点数达到入港线就算入港。风暴夜 ${sailingConditions.storm.threshold} 点，经典 ${sailingConditions.classic.threshold} 点。逆风航行时提高门槛，牌桌直接显示本局入港线。`,links:["lead","harbor","flag"]},
+    victory:{title:"入港线",icon:"trophy",text:`每船按自己的线判定。基础线为经典 ${sailingConditions.classic.threshold} 点、风暴夜 ${sailingConditions.storm.threshold} 点。逆风航行先提高基础线，赤鲸号再加 ${rules.shipTraits[rules.whaleShip].rise} 点。船名旁显示本局要求。`,example:leadExample,links:["fullLoad","lead","harbor"]},
     harbor:{title:"港口事件",icon:"compass",text:"开局抽取一项，全程有效。每船分别累计救援次数，轮机师追加也计一次。移动、暗换和回手不改次数。",lines:Object.values(events).map(e=>e.name+" · "+e.short),links:["victory","assist"]},
-    lead:{title:"头船",icon:"ship",text:"救援总点数最高的船。同分优先序决定并列时谁在前。头船即使没有入港也计明暗点。",links:["light","customs","smuggler"]},
-    light:{title:"明点",icon:"sun",text:"揭晓前船上正面救援牌的实际点数之和。背面牌的实际点数之和称为暗点"+(pilotBoost?"，领航加成算在牌内。":"。"),links:["lead","reveal","cover"]},
+    lead:{title:"头船",icon:"ship",text:"救援总点数最高的船。同分优先序决定并列时谁在前。不按离入港线的差距排名。即使头船未入港，也要计明暗点。",example:leadExample,links:["victory","light","customs","smuggler"]},
+    light:{title:"明点",icon:"sun",text:"揭晓前船上正面救援牌的实际点数之和。背面牌的实际点数之和称为暗点。赤鲸号奖励、秘密航道"+(pilotBoost?"和领航加成":"的加成")+"都算在那张牌内，翻面时一起转移。",links:["lead","reveal","cover"]},
     ...Object.fromEntries(flags.map((flag,index)=>[flag.key,{
-        title:flag.name,seal:index,category:"终局身份",text:flag.text+" 结算时，场上须有至少一面该身份的旗帜，自己或其他玩家均可亮旗。",
+        title:flag.name,seal:index,category:"终局身份",example:identityExamples[flag.key],text:flag.text+" 结算时，场上须有至少一面该身份的旗帜，自己或其他玩家均可亮旗。",
         links:["winning",...[["victory","salvage"],["victory","owner"],["lead","light","smuggler"],["lead","light","customs"],["oath","guild"],["oath","solo"],
             ["victory","wreck"],["victory","insurer"],["lead","ferryman"],["light","snuffer"],["oath","broker"],["oath","alliance"],["match","flag","pledge"],["mismatch","flag","verify"]][index]]
     }]))
     });
     // 2. 长词优先。比如“海关突检”是事件，“海关”是身份。
     ruleTerms=new Map(Object.entries(ruleBook).map(([key,rule])=>[rule.title,key]));
+    rules.shipTraits.forEach((trait,id)=>ruleTerms.set(rules.He[id],trait.key));
     for(const [word,key] of Object.entries({
         救援牌:"rescue",打出区:"discard",暗点:"light",同分优先:"priority",入港要求:"victory",
         盖印牌:"pledge",押印牌:"pledge",押印中:"pledge",盖印:"pledge",保留原旗:"keep",保留当前旗:"keep",
@@ -10184,13 +10413,14 @@ function ruleContents(key,parentKey){
         <button type="button" data-rule-action="pin" aria-label="固定规则窗" aria-pressed="false">${ve("lock")}</button>
         <button type="button" data-rule-action="back" aria-label="关闭这一层">${ve("close")}</button></header>
         ${parentKey?`<button type="button" class="rule-parent" data-rule-action="back">${ve("prev")}${ruleBook[parentKey].title}</button>`:""}
+        ${rule.voice?`<p class="rule-voice">“${rule.voice}”</p>`:""}
         <p>${body}</p>${lines?`<ul>${lines}</ul>`:""}
         ${exampleBlock(rule.example)}${exampleBlock(rule.note)}${after}
         ${related?`<footer>${ve("book")}${related}</footer>`:""}`;
 }
 // 正文只为机制术语加下划线。职业、身份和普通操作已有独立的卡面与按钮入口。
 const mechanics=new Set(["pledge","release","keep","switchFlag","meet","trade","verify","exchange","moveCargo","cover",
-    "match","mismatch","winning","repair","deliveries","assist","recall","supply","flag","oath","combo","lead","light","priority","top","peek","reveal","harbor","fog","inspection","passage","gale"]);
+    "match","mismatch","winning","repair","deliveries","assist","recall","supply","flag","oath","combo","lead","light","priority","top","peek","reveal","harbor","fog","inspection","passage","gale","spotlight","fullLoad","secretRoute"]);
 /// <summary>仅处理宿主指定的规则正文和公开回执，保持按钮、表单、私报、用户笔记和已有链接原样。</summary>
 /// <param name="scope">当前画面或待刷新的章节。</param><param name="selector">允许查词的只读内容。</param>
 function annotate(scope,selector){
@@ -10634,7 +10864,7 @@ function Uc(i){return i.priority.map(e=>`<span style="color:${lt[e].color}">${He
 /** 只记录实际行动数和立约人数，不预设全局终点。 */
 function Hv(view){
     const count=view.sealed.length;
-    return `<div class="progress oath-progress"><div class="round-head">${view.result?"天明入港":`第 <b>${view.version+1}</b> 手`}</div>
+    return `<div class="progress oath-progress"><div class="round-head">${view.active<0?"天明入港":`第 <b>${view.version+1}</b> 手`}</div>
         <div class="seal-count" data-rule="oath" tabindex="0">${ve("seal")} 已立约 <b>${count} / ${ze.length}</b></div></div>`;
 }
 /** 桌边的旗是最近一次打出的身份。它与该座位尚未揭晓的最终身份无关。 */
@@ -10650,7 +10880,7 @@ function Gv(session){
     return ze.slice(1).map(seat=>{
         const player=view.players[seat],acting=view.active===seat;
         const status=player.locked?'<i class="wax-drop" aria-hidden="true"></i>已立约':"余 "+player.remaining+" 张";
-        const targetable=session.needsTarget&&session.plays.some(order=>order.target===seat);
+        const targetable=session.watch?.action!=="dark"&&session.needsTarget&&session.plays.some(order=>order.target===seat);
         const tag=targetable?"button":"div";
         return `<${tag} data-seat="${seat}" class="rival ${acting?"playing":""} ${targetable?"available":""} ${player.locked?"sworn":""}"
             ${targetable?zoneAttrs("peer",seat):""}>
@@ -10666,9 +10896,11 @@ function zoneAttrs(zone,index){
 function cargoLine(session,ship){
     const count=ship.piles.length;
     if(!count)return "";
+    // 示范救援时手里的职业不会发动，避免旧盖牌同时亮起“取回”。
     const diving=session.card?.role==="diver";
+    const picking=session.watch?.action!=="dark"&&session.pickingCargo;
     const cards=ship.piles.map((item,index)=>{
-        const pick=session.pickingCargo&&session.plays.some(order=>order.cargoStep===item.step);
+        const pick=picking&&session.plays.some(order=>order.cargoStep===item.step);
         const recover=pick||diving&&session.plays.some(order=>order.recallStep===item.step);
         const position=`${He[ship.id]}第 ${index+1} 张，${rt[item.seat]}的${item.hidden?"盖牌":Fv(item)}`;
         const action=recover?zoneAttrs(pick?"cargo":"recover",item.step):session.choice?"disabled":`data-do="inspect" data-value="${ship.id}"`;
@@ -10676,31 +10908,33 @@ function cargoLine(session,ship){
             ${action} data-rule="${item.hidden?"cargo":item.role}" aria-label="${recover?"打出"+gt[session.card.role]+"选择":""}${position}">
             ${item.hidden?cardBack():tableFace(item,false)}<i></i></button>`;
     }).join("");
-    return `<div class="in-water ${diving||session.pickingCargo?"diving":""}" style="--count:${count}">${cards}</div>`;
+    return `<div class="in-water ${diving||picking?"diving":""}" style="--count:${count}">${cards}</div>`;
 }
 /** 点手牌只选中。把职业与救援按钮绑定到明确的船号，船身、船名与空白处都不出牌。 */
 function vesselActions(session,id){
     if(!session.needsShip)return "";
-    const usesShip=!session.needsTarget&&!session.needsRecall&&!session.pickingCargo&&session.card.role!=="notary";
-    // 1. 只在可触发领航连招的目标船旁显示加值，回执中保留手牌基础点数。
-    const {harbor,deliveries}=session.view;
-    const gain=(activeChain(session.view,{kind:"dark",ship:id},session.card)==="pilot"?pilotBoost:0)+
-        (harbor==="passage"&&deliveries[id]===1?passageGain:0);
-    const bonus=gain?" +"+gain:harbor==="inspection"&&!deliveries[id]?" · 翻面":"";
+    const usesShip=session.watch?.action!=="dark"&&!session.needsTarget&&!session.needsRecall&&!session.pickingCargo&&session.card.role!=="notary";
+    // 1. 预览只看自己的牌和当前公开规则。多项加成合并，不预估船内暗点。
+    const {view,card}=session,trait=shipTraits[id];
+    const chain=activeChain(view,{kind:"dark",ship:id},card);
+    const {bonus:gain,exposed,canPeek}=rescueEffect(view,id,card.value,chain);
+    const peek=canPeek&&view.ships[id].piles.some(entry=>entry.hidden);
+    const bonus=(gain?" +"+gain:"")+(exposed?" 翻开":peek?" 私看":"");
     const play=usesShip?`<button class="play-to" data-rule="${session.card.role}" ${session.mayPlayAt(id)?zoneAttrs("use",id):"disabled"}
         aria-label="对${He[id]}打出${gt[session.card.role]}">${ve("sun")}打出</button>`:"";
     return `<div class="vessel-actions ${usesShip?"":"rescue-only"}">
-        ${play}<button class="rescue-to" data-rule="rescue" ${zoneAttrs("rescue",id)} aria-label="救援${He[id]}${bonus}">${bonus?"":ve("anchor")}救援${bonus}</button>
+        ${play}<button class="rescue-to" data-rule="${trait.key}" ${zoneAttrs("rescue",id)} aria-label="救援${He[id]}${bonus}">${bonus?"":ve("anchor")}救援${bonus?`<small>${bonus.trim()}</small>`:""}</button>
     </div>`;
 }
 /** 观察与操作采用并列按钮。切换手牌不移动三维船只或救援区里的牌。 */
 function Xv(session,ship){
     const {id}=ship,style=lt[id];
     const inspect=session.choice?"disabled":`data-do="ship" data-value="${id}"`;
-    return `<div class="berth" style="--hue:${style.color};--ink:${style.ink}">
-        <button class="voyage" ${inspect} aria-label="查看${He[id]}的救援区">
+    const trait=shipTraits[id],line=shipThreshold(session.view.threshold,id);
+    return `<div class="berth" ${session.watch?.focus===id?'data-watch-ship="'+id+'"':""} style="--hue:${style.color};--ink:${style.ink}">
+        <button class="voyage" ${inspect} aria-label="查看${He[id]}的救援区，入港线 ${line} 点，${trait.name}，${trait.short}">
             <span class="ship-window"><span class="ship-fallback" aria-hidden="true">${ve(style.key)}</span></span>
-            <span class="plate name-plate" data-rule="cargo"><span class="vessel-name">${ve(style.key)}${He[id]}</span></span>
+            <span class="plate name-plate" data-rule="${trait.key}"><span class="vessel-name">${ve(style.key)}${He[id]}<small class="ship-line">${line}点</small></span></span>
         </button>
         ${cargoLine(session,ship)}
         ${vesselActions(session,id)}
@@ -10831,12 +11065,12 @@ function orderReceipt(session){
     if(session.choosingExtra){
         rows=extraReceipt(session,plays);
     }else{
-        // 2. 盖牌只保留原旗。领航加成与目标有关，基础点数与连招船名分开说明。
+        // 2. 救援保旗。回执列出牌角基础点数，具体加成按船显示。
         const current=flagCards(view.log)[view.viewer];
         const rescue=handPlan(view,orders.find(order=>order.kind==="dark"));
         const held=(current?`保${identityName(current.seal)}旗`:"不亮旗")+(rescue.released?" · 解押":"");
         const kept=rescue.lock?` · ${handOutcomeText(rescue,view,current)}`:"";
-        const base=chainWindow(view)?.next==="dark"||view.harbor==="passage"?"基础 ":"";
+        const base=chainWindow(view)?.next==="dark"||view.harbor==="passage"||rescueEffect(view,whaleShip,card.value,null).bonus>0?"基础 ":"";
         const rescueText=`${base}${card.value} 点 · ${held}${kept}`;
         // 3. 只比较同张手牌的去留。不利用回收牌的未知属性，不推断船上暗点或输赢。
         let effect;
@@ -10858,8 +11092,18 @@ function orderReceipt(session){
             else if(card.role==="mechanic"&&session.resources.length)effect+=" · 可追加";
             else if(card.role==="captain"&&session.resources.length)effect+=" · 可补牌";
         }
-        rows=orderReceiptLine("打出",effect,plays.length?"open":"unavailable")+
-            orderReceiptLine("救援",rescueText,"preserve");
+        // 4. 示范时只列本手的实际操作。定船救援只算本人新牌，不统计整船，也不推算盖牌。
+        const guided=session.watch?.action;
+        const focus=session.watch?.focus;
+        const playRow=orderReceiptLine("打出",effect,plays.length?"open":"unavailable");
+        const rescueRow=orderReceiptLine("救援",rescueText,"preserve");
+        if(guided==="dark"&&focus!=null&&session.watchOrders.length===1){
+            const chain=activeChain(view,{kind:"dark",ship:focus},card);
+            const {bonus,exposed}=rescueEffect(view,focus,card.value,chain);
+            const force=bonus?`${card.value} + ${bonus} = ${card.value+bonus} 点`:`${card.value} 点`;
+            rows=orderReceiptLine("救援",force+" · "+held,"preserve")+
+                orderReceiptLine(He[focus],exposed?"首救翻开 · 计明点":"盖放 · 计暗点","preserve");
+        }else rows=guided==="dark"?rescueRow:guided==="open"?playRow:playRow+rescueRow;
     }
     const mode=session.choosingExtra?"extra":choice.kind;
     return `<div class="order-receipt" data-mode="${mode}" role="status" tabindex="-1" aria-live="polite" aria-atomic="true">${rows}</div>`;
@@ -10871,7 +11115,7 @@ function playedPile(session){
     const {view}=session,played=view.discard,latest=played.at(-1);
     const returning=session.card?.role==="courier",signals=flagCards(view.log);
     const cards=played.map((item,index)=>{
-        const canTake=returning&&session.plays.some(order=>order.recallStep===item.step),flying=signals[item.seat]?.step===item.step;
+        const canTake=returning&&(session.watch?.action?session.watchOrders:session.plays).some(order=>order.recallStep===item.step),flying=signals[item.seat]?.step===item.step;
         const action=canTake?zoneAttrs("recover",item.step):returning?"disabled":'data-do="discard"';
         return `<button data-step="${item.step}" class="pile-card ${canTake?"liftable":""}" ${action} data-rule="${item.role}"
             style="--owner:${Dr[item.seat]}" aria-label="${canTake?"打出信使取走":"查看打出牌堆"}，第 ${index+1} 张，${rt[item.seat]}的${Fv(item)}${flying?"，当前挂"+identityName(signals[item.seat].seal)+"旗":""}">
@@ -10996,7 +11240,7 @@ function departureSheet(session){
                     <h3>${notice.name}</h3>
                     <p>${notice.text}</p>
                 </div>
-                <div class="dispatch-limit" data-rule="victory" tabindex="0">入港要求 <b>${view.threshold}</b> 点</div>
+                <div class="dispatch-limit" data-rule="victory" tabindex="0">入港线 · 白鹿、青隼 <b>${view.threshold}</b>　赤鲸 <b>${shipThreshold(view.threshold,whaleShip)}</b> 点</div>
             </section>
             <section class="dispatch-pacts">
                 <header>
@@ -11081,7 +11325,7 @@ function Nu(session){
             </div>
             <div class="opponents">${Gv(session)}</div>${Vv(session)}</header>
         <div class="mission${cue||showRank?" acting":""}">
-            <span class="arrival-mark" data-rule="victory" tabindex="0" aria-label="${sailingConditions[session.condition].label}，入港要求 ${view.threshold} 点">${ve("anchor")}入港要求 <b>${view.threshold}</b> 点</span>
+            <span class="arrival-mark" data-rule="victory" tabindex="0" aria-label="${sailingConditions[session.condition].label}，各船入港线见船名">${ve("anchor")}入港线 <b>${view.threshold}</b> 点 · 赤鲸 <b>${shipThreshold(view.threshold,whaleShip)}</b> 点</span>
             <button class="harbor-event" data-do="harbor" data-rule="${view.harbor}" aria-haspopup="dialog" aria-label="港口事件 · ${events[view.harbor].name}，查看事件与头船同分顺序">${ve("compass")}港口事件<strong>${events[view.harbor].name}</strong>${ve("next")}</button>
             ${showRank?`<span class="priority" tabindex="0" data-rule="priority">头船同分时优先　${Uc(view)}</span>`:cue?`<span class="action-cue" data-rule="${session.card.role}" tabindex="0">${cue}</span>`:""}
         </div>
@@ -11113,7 +11357,8 @@ function Qv(session){
 function harborGuide(session){
     const view=session.screen==="board"?session.view:null;
     const entries=Object.entries(events).sort(([a],[b])=>Number(b===view?.harbor)-Number(a===view?.harbor));
-    return `<section class="pact-guide harbor-guide"><p>开局揭晓一项，全程有效。${view?`本局入港线 <b>${view.threshold} 点</b>，已计入事件。`:"同局再战保留事件和身份组合。"}</p>
+    return `<section class="pact-guide harbor-guide"><p>船只特性每局生效，另抽一项港口事件。${view?`本局事件为「${events[view.harbor].name}」，各船入港线见下方。`:"同局再战保留事件和身份组合。"}</p>
+        <div class="six-goals ship-traits">${shipTraits.map((trait,id)=>`<article data-rule="${trait.key}" tabindex="0"><b>${He[id]} · ${trait.name}${view?`　${shipThreshold(view.threshold,id)} 点`:""}</b><small>${trait.text}</small></article>`).join("")}</div>
         ${view?departurePriority(view):""}
         <div class="six-goals">${entries.map(([id,item])=>`<article data-rule="${id}" tabindex="0" class="${view?.harbor===id?"is-active":""}"><b>${view?.harbor===id?"本局 · ":""}${item.name}</b><small>${item.text}</small></article>`).join("")}</div>
         <p>最高总点数并列时，顺序靠前的船是头船。船长可把指定船移到首位。每船独立累计救援次数，轮机师追加也算一次。摆渡、暗换和回手都不改变次数，船被清空也不重置。</p></section>`;
@@ -11128,12 +11373,12 @@ function Uu(session){
     const plan=handPlan(sample,{kind:playing?"open":"dark",ship:0,cardId:keeper.id});
     return `<section class="practice">
         <div class="exercise-title"><b>最后两张 · 船东示例</b><span>${["","一","两","三"][requiredArrivals]}船已达线</span></div>
-        <p>你挂着全桌唯一一面船东旗。对手都已停手，白鹿号有盖牌。现在用守灯人，留下船东。</p>
+        <p>你挂着全桌唯一一面船东旗。对手都已停手，白鹿号首救早已翻开，后来又收到一张盖牌。现在用守灯人，留下船东。</p>
         <div class="trial-board"><div class="sample-card" tabindex="0" data-rule="keeper">${Kn(keeper)}</div>
         <div class="trial-choices"><div class="mode-switch">${["open","dark"].map(mode=>
         `<button data-do="trial-mode" data-rule="${mode==="open"?"play":"rescue"}" data-value="${mode}" aria-pressed="${mode===session.practice.kind}">${mode==="open"?"打出 · 换旗":"救援 · 保旗"}</button>`).join("")}</div>
         <div class="trial-remaining"><div><b>你的旗</b>${sealLabel(flag)}</div><div><b>你的身份</b>${sealLabel(plan.lock.seal)}</div></div></div></div>
-        <div class="trial-reply"><p class="trial-tip">${playing?"打出守灯人，翻开白鹿号的牌，同时换上海关旗。船东失去最后一面旗，你落败。":"救援白鹿号，守灯人盖放。你的船东旗仍在，"+["","一","两","三"][requiredArrivals]+"船达线，你和所有留下船东的人一起赢。"}</p></div>
+        <div class="trial-reply"><p class="trial-tip">${playing?"打出守灯人，翻开白鹿号的牌，同时换上海关旗。船东失去最后一面旗，你落败。":"白鹿号首救已过。这次救援盖放守灯人。你的船东旗仍在，"+["","一","两","三"][requiredArrivals]+"船达线，你和所有留下船东的人一起赢。"}</p></div>
     </section>`;
 }
 function Fu(){
@@ -11146,7 +11391,7 @@ function kc(i,e,t,n){return`<div class="tabs">${i.map((s,r)=>{let a=n?.[r]??r;re
 function jv(){return `<section class="sample">
     <div class="sample-card" tabindex="0" data-rule="mechanic">${Kn({role:"mechanic",value:2,seal:flagIndex.owner})}</div>
     <div class="explain">
-        <div><b>${ve("anchor")} 牌角 · 救援</b><p>选牌后点船名旁的「救援」，这张牌盖放并贡献 2 点，旗不变。私看后原位放回，只有公开翻开的牌保持正面。</p></div>
+        <div><b>${ve("anchor")} 牌角 · 救援</b><p>选牌后点船名旁的「救援」，这张牌基础出力 2 点，旗不变。白鹿号首救翻开，赤鲸号的印刷 4 点牌另加 1 点，青隼号可私看一张旧盖牌。私看后原位放回，只有公开翻开的牌保持正面。</p></div>
         <div><b>${ve("sun")} 职业 · 打出</b><p>选牌后点船名旁的「打出」，轮机师公开并修复末牌，还可追加救援。你换上底部所示的船东旗。</p></div>
         <div><b>${identitySeal(flagIndex.owner)} 彩带 · 身份</b><p>最后留下这张牌，你以船东立约。至少${["","一","两","三"][requiredArrivals]}船达线且任一人挂船东旗，所有船东一起赢。</p></div>
     </div></section>`}
@@ -11158,8 +11403,8 @@ function ku(session){
         <p class="lead">开航令的「本局卡牌」列出牌底可能出现的六种身份和各自的获胜目标。潜水员、信使和理货员能拿到别人放上桌的牌，牌底身份也跟着转手。</p>
         <ol>
             <li><span>01</span><div><b>最后一张手牌决定身份</b><p>起手七张。整次行动后只剩一张，就按底部彩带的身份秘密立约，之后停手。四人立约后揭晓。</p></div></li>
-            <li><span>02</span><div><b>先点手牌，再点「打出」或「救援」</b><p>选好牌后，点船名旁的按钮。打出发动职业，通常按牌面亮旗。救援加点并保旗。接头人、报务员和验印官点对手头像。公证人点中央打出，再选同身份手牌押印。信使点牌堆里的非信使牌。移船、暗换、盖回或捞回时点船下的牌。再点原牌取消。</p></div></li>
-            <li><span>03</span><div><b>有人亮同旗，完成身份目标就获胜</b><p>旗可与最终身份不同。公证人能押印保旗。每局从十四种身份中抽出六种，再抽一条港口事件。点牌桌上方的事件名查阅规则。</p></div></li>
+            <li><span>02</span><div><b>先点手牌，再点「打出」或「救援」</b><p>选好牌后，点船名旁的按钮。打出发动职业，通常按牌面亮旗。救援加点并保旗。悬停或长按船名，能查这艘船的特性和牌例。接头人、报务员和验印官点对手头像。公证人点中央打出，再选同身份手牌押印。信使点牌堆里的非信使牌。移船、暗换、盖回或捞回时点船下的牌。再点原牌取消。</p></div></li>
+            <li><span>03</span><div><b>目标达成，你或别人亮同名旗就赢</b><p>旗可与最终身份不同。公证人能押印保旗。每局从十四种身份中抽出六种，再抽一条港口事件。点牌桌上方的事件名查阅规则。</p></div></li>
         </ol></section>`;
     const body=[()=>intro,jv,e_,Qv,Uu,chainGuide,harborGuide,Fu][page](session);
     const more=page===0?`<button class="textual trial-link" data-do="chapter" data-value="4">${ve("compass")}试一手</button>`:"";
@@ -11180,6 +11425,9 @@ function spreadCards(cards,place,history=[]){
         const seat=place==="hand"?"":`<span class="card-seat" style="--seat:${Dr[card.seat]}">
             <i></i>${rt[card.seat]}${tag}</span>`;
         const label=card.hidden?"盖牌":Fv(card);
+        // 舱底密语复用原有牌列。已公开的牌只作位置参照，只有旧牌背可点。
+        if(place==="route"&&card.hidden)return `<div class="card-slot"><button type="button" data-do="route-read" data-value="${index}" class="intel-card real-card back-only"
+            aria-label="私看第 ${index+1} 张，${rt[card.seat]}投入">${cardBack()}</button>${seat}</div>`;
         return `<div class="card-slot"><article tabindex="0" data-rule="${card.hidden?"cargo":card.role}" class="intel-card real-card ${card.hidden?"back-only":""}"
             aria-label="第 ${index+1} 张，${label}">${card.hidden?cardBack():Kn(card)}</article>${seat}</div>`;
     }).join("");
@@ -11249,7 +11497,7 @@ function historyRow(row,log){
     const effect=[
         historyEffect(event,log),event.released?"解押":"",
         event.trade?(event.trade==="accepted"?"盲换成交":"盲换谢绝"):"",
-        event.inspected?"突检公开 "+event.inspected:"",
+        event.inspected?event.revealedBy+"公开 "+event.inspected:"",
         event.passage?events.passage.name+" +"+event.passage:""
     ].filter(Boolean).join(" · ");
     const details=[
@@ -11297,7 +11545,8 @@ function actionHistory(log,type,seat){
 function zu(session){
     const {view,vesselPage:id}=session;
     const tabs=session.comparingShips?kc(He,"inspect",id):"";
-    return tabs+spreadCards(view.ships[id].piles,"ship");
+    const trait=shipTraits[id];
+    return tabs+`<div class="ship-notice" data-rule="${trait.key}" tabindex="0" style="--hue:${lt[id].color}"><b>${trait.name}　·　入港线 ${shipThreshold(view.threshold,id)} 点</b><p>${trait.text}</p></div>`+spreadCards(view.ships[id].piles,"ship");
 }
 /** 查看职业、用途与保留该牌时的立约条件。 */
 function Hu(session){
@@ -11305,8 +11554,8 @@ function Hu(session){
     return `<section class="read-card"><div class="poster" data-rule="${card.role}" tabindex="0">${Kn(card)}</div>
     <div class="card-info">
         <div><b>${ve("sun")} 打出 · ${Jt[card.role].short}</b><p>${Jt[card.role].note}</p></div>
-        <div><b>${ve("anchor")} 救援 +${card.value}</b><p>盖入船下，保留当前旗，公开时不发动职业。${events[session.view.harbor].text}</p></div>
-        <div><b>${identitySeal(card.seal)} 留牌 · ${identityName(card.seal)}</b><p>留下这张牌时，需要有人挂着${identityName(card.seal)}旗。${flags[card.seal].text}</p></div>
+        <div><b>${ve("anchor")} 救援 · 基础 ${card.value} 点</b><p>保留当前旗，不发动职业。白鹿号首救翻开，赤鲸号奖励印刷 4 点牌，青隼号可私看一张旧盖牌。${events[session.view.harbor].text}</p></div>
+        <div><b>${identitySeal(card.seal)} 留牌 · ${identityName(card.seal)}</b><p>留下这张牌，结算时你或别人须挂着${identityName(card.seal)}旗。${flags[card.seal].text}</p></div>
         ${chainRules[card.role]?`<div><b>${ve("compass")} 连招</b><p>${chainRules[card.role].tip}</p></div>`:""}
     </div></section><div class="sheet-acts"><button class="primary" data-do="back">返回牌桌</button></div>`;
 }
@@ -11334,11 +11583,15 @@ function intelDialog(session){
         return `<div class="private-proof" style="${flagInk(report.seal)}">${Un(report.target)}<p>${label}</p><b>${answer}</b>${trade}<p>${detail}</p></div>
         <div class="sheet-acts"><button class="primary" data-do="back">${ve("return")}看完放回</button></div>`;
     }
+    // 旧盖牌只在当手选择一次。用同一个窗口切换到所选牌面，跳过和关闭都直接回桌。
+    if(report.slots)return `<div class="peek-label" data-rule="secretRoute" tabindex="0" style="--hue:${lt[report.ship].color}">${ve(lt[report.ship].key)}青隼号 · 私看一张</div>
+        ${spreadCards(report.slots,"route")}
+        <div class="sheet-acts"><button class="secondary" data-do="back">跳过私看</button></div>`;
     const tone=radio?Dr[report.target]:lt[report.ship].color;
-    const label=radio?rt[report.target]+"的手牌":He[report.ship]+"的救援牌";
+    const label=radio?rt[report.target]+"的手牌":report.position?He[report.ship]+" · 第 "+report.position+" 张":He[report.ship]+"的救援牌";
     const badge=radio?Un(report.target):ve(lt[report.ship].key);
     return `<div class="peek-label" data-rule="peek" tabindex="0" style="--hue:${tone}">${badge}${label}</div>
-        ${spreadCards(report.cards,radio?"hand":"ship")}
+        ${report.position?`<div class="route-open">${spreadCards(report.cards,"ship")}</div>`:spreadCards(report.cards,radio?"hand":"ship")}
         <div class="sheet-acts"><button class="primary" data-do="back">${ve("return")}看完放回</button></div>`;
 }
 /** 区分正式连招、回手与普通职业配合，不把建议路线当成额外加成。 */
@@ -11366,7 +11619,7 @@ function $u(view){
     const winnersText=winners.map(seat=>`<span>${rt[seat]} · ${identityName(identities[seat])}</span>`).join("　");
     return `<header class="epilogue ${won?"dawn":"storm"}">
         <span class="bureau-mark" aria-hidden="true"><i class="wax-drop"></i></span>
-        <small class="report-strip">雾港港务局　/　${events[view.harbor].name}　·　入港线 ${threshold}</small>
+        <small class="report-strip">雾港港务局　/　${events[view.harbor].name}　·　基础线 ${threshold}</small>
         <h2 id="sheet-heading">${title}</h2>
         <p class="outcome">${winnersText||"没有人同时满足亮旗和身份目标。"}</p>
     </header>`;
@@ -11374,7 +11627,7 @@ function $u(view){
 function n_(view){
     const {saved,totals,order,visible,concealed,identities}=view.result;
     return `<div class="arrivals">${order.map((id,index)=>`<button class="arrival" data-do="inspect" data-value="${id}" style="--hue:${lt[id].color};--rank:${index}">
-            <span>${ve(lt[id].key)}${He[id]}</span><strong>${totals[id]} <small>/ ${view.threshold}</small></strong>
+            <span>${ve(lt[id].key)}${He[id]}</span><strong>${totals[id]} <small>/ ${view.result.thresholds[id]}</small></strong>
             <small>${index===0?"头船":"第 "+(index+1)+" 名"} · ${saved.includes(id)?"入港":"未达线"}</small>
         </button>`).join("")}</div>
         <div class="tiebreak"><span>入港 ${saved.length} 艘　头船明 ${visible} / 暗 ${concealed}　身份 ${new Set(identities).size} 种</span>
@@ -11538,7 +11791,7 @@ function a_(i){let{view:e}=i,t=[["sound",i.sound?"sound":"mute","声音",i.sound
     if(i.panel==="watchLetter")return FirstWatchArt.letter(i);
     if(i.panel==="watchDawn")return FirstWatchArt.dawn(i);
     if(i.panel==="departure")return departureSheet(i);
-    let e=i.panel,[t,n]={rules:["航行指南",ku],intelReport:[gt[i.intelReport?.kind]+" · 私密情报",intelDialog],magnify:[gt[i.card?.role],Hu],journal:[i.bookTab==="events"?"本局记录":i.replaying?"航程记录":"打出牌堆",Bu],vessel:[i.comparingShips?"救援区":He[i.vesselPage]+" · 救援区",zu],score:["",qu],personal:["身份明细",Yu],options:["立约顺序",Zu],finalTurn:["我的最后一手",Ju],pause:["航行暂停",a_],restart:["重新开局",o_]}[e],s=e==="score"?$u(i.view):`<h2 id="sheet-heading"><i></i>${t}<i></i></h2>`;return`<div class="paper">
+    let e=i.panel,[t,n]={rules:["航行指南",ku],intelReport:[i.intelReport?.kind==="secretRoute"?shipTraits[i.intelReport.ship].name:gt[i.intelReport?.kind]+" · 私密情报",intelDialog],magnify:[gt[i.card?.role],Hu],journal:[i.bookTab==="events"?"本局记录":i.replaying?"航程记录":"打出牌堆",Bu],vessel:[i.comparingShips?"救援区":He[i.vesselPage]+" · 救援区",zu],score:["",qu],personal:["身份明细",Yu],options:["立约顺序",Zu],finalTurn:["我的最后一手",Ju],pause:["航行暂停",a_],restart:["重新开局",o_]}[e],s=e==="score"?$u(i.view):`<h2 id="sheet-heading"><i></i>${t}<i></i></h2>`;return`<div class="paper">
         ${Jo()}${Mn("back","close","关闭","cross")}
         ${s}${n(i)}
     </div>`}
@@ -12146,7 +12399,7 @@ function playTableAction(run,root,view,event,source,harbor,audio,compact){
     // 1. 更新原有牌列的位置。见到的牌背与正面取决于公开行动和行动者的座位。
     settleTable(run,root,source);
     landingMark(run,box,ink,!open,impact);
-    // 海关只对本次公开的首救使用真实正面。其他电脑手牌从出发到落点始终使用统一牌背。
+    // 白鹿号和海关突检复用同一次公开演出。未公开的对手救援始终使用统一牌背。
     const inspected=event.inspected?view.ships[event.ship].piles.find(item=>item.step===event.version):null;
     flyTableCard(run,{from:source.from,target,face:open?event:inspected??source.localFace,
         front:source.mine,endFront:open||!!inspected,fromSeat:!source.mine,main:true,ink});
@@ -12277,7 +12530,7 @@ var jo=class{#e=document.getElementById("title");#n=document.getElementById("boa
         // 在重开与同局再战之间复用已打开的对话框时，原按钮已被替换。
         if(u&&e.panel==="departure")presentDeparture(s);
         // 末手备选多于可见行时，在列表内部定位所选行动，保持外层弹窗的位置。
-        if(u&&e.panel==="finalTurn")this.#revealOrder();}else s.open?(s.close(),this.#d(s,""),this.#o&&this.#p(r,this.#a)):a&&this.#o&&this.#p(r,n);this.#c?.sync({ship:null,choosing:false,paused:!!e.panel||e.background,reduced:e.reduced});
+        if(u&&e.panel==="finalTurn")this.#revealOrder();}else s.open?(s.close(),this.#d(s,""),this.#o&&this.#p(r,this.#a)):a&&this.#o&&this.#p(r,n);this.#c?.sync({ship:e.watch?.focus??null,choosing:false,paused:!!e.panel||e.background,reduced:e.reduced});
     // 关闭说明或撤销手牌后从当前页面重新读取焦点，不保留已销毁的旧按钮。
     focusHarborAction(e.panel||e.background||t?null:this.#n.querySelector(".vessel-actions button:enabled:focus-visible"));
     a&&this.measure();let o=t?"雾港密约":Fc(e);o!==this.#s.textContent&&(this.#s.textContent=o)}
@@ -12343,6 +12596,7 @@ case"rematch":ef(ee.seed);break;
 case"difficulty":{let n=Object.keys(Fi),s=ee.panel==="restart"?"nextDifficulty":"difficulty",r=(n.indexOf(ee[s])+Number(e)+n.length)%n.length;ee[s]=n[r];break}case"start":ee.hasLiveGame||ef();break;case"again":ee.panel==="restart"&&(ee.difficulty=ee.nextDifficulty,ee.condition=ee.nextCondition),ef();break;case"title":ee.title(),Jn?.clear(),an.message("");break;case"resume":ee.resume();break;case"emblems":ee.offlineGraphics&&(ee.offlineGraphics=!1,Jn?.clear(),an.message(""));break;case"discard":ee.open("journal","discard");break;
 case"place":sendCardTo(e);break;
 case"trade":if(ee.intelReport?.invitation)rf(ee.token,true,e);break;
+case"route-read":ee.readRoute(Number(e));break;
 case"directory":ee.directoryOpen=!ee.directoryOpen;break;
 // 本局记录借用原生对话框的暂停与恢复逻辑，切换筛选不提交行动。
 case"history":ee.open("journal","events");break;
